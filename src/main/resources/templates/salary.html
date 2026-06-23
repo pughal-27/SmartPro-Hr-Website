@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Payroll - Prowesstics</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- iTextPDF / jsPDF not available client-side; we use window.print() scoped to a hidden div -->
+    <script>(function(){var t=localStorage.getItem('prowesstics-theme')||'light';document.documentElement.setAttribute('data-theme',t);})();</script>
+    <style>
+        * { box-sizing: border-box; }
+        :root {
+            --bg:#f0f4ff; --surface:#ffffff; --surface2:#f8fafc;
+            --border:#e8edf5; --border2:#e2e8f0;
+            --text1:#0f172a; --text2:#475569; --text3:#94a3b8;
+            --sidebar-bg:#0f172a; --input-bg:#f8fafc;
+        }
+        [data-theme="dark"] {
+            --bg:#0d1117; --surface:#161b22; --surface2:#21262d;
+            --border:#30363d; --border2:#30363d;
+            --text1:#e6edf3; --text2:#8b949e; --text3:#484f58;
+            --sidebar-bg:#010409; --input-bg:#0d1117;
+        }
+        body { background:var(--bg); font-family:"Segoe UI",sans-serif; margin:0; display:flex; min-height:100vh; color:var(--text1); transition:background .3s,color .3s; }
+
+        /* ── SIDEBAR ── */
+        .sidebar { width:230px; min-height:100vh; background:var(--sidebar-bg); display:flex; flex-direction:column; position:fixed; top:0; left:0; z-index:200; transition:transform .3s,background .3s; }
+        .sidebar-logo { padding:20px 18px; display:flex; align-items:center; gap:10px; border-bottom:1px solid rgba(255,255,255,.07); }
+        .logo-icon { width:36px; height:36px; background:linear-gradient(135deg,#3b82f6,#6366f1); border-radius:10px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:17px; }
+        .logo-text { color:#fff; font-weight:700; font-size:17px; }
+        .logo-text span { color:#93c5fd; }
+        .nav-section { padding:12px 10px; flex:1; overflow-y:auto; }
+        .nav-group-label { font-size:10px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:.8px; padding:0 10px; margin:14px 0 5px; }
+        .nav-item { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:10px; font-size:13px; color:#94a3b8; text-decoration:none; transition:all .15s; margin-bottom:2px; }
+        .nav-item:hover { background:rgba(255,255,255,.06); color:#e2e8f0; }
+        .nav-item.active { background:rgba(59,130,246,.15); color:#93c5fd; }
+        .nav-item.active i { color:#3b82f6; }
+        .sidebar-footer { padding:14px; border-top:1px solid rgba(255,255,255,.07); }
+        .user-chip { display:flex; align-items:center; gap:9px; padding:9px 10px; background:rgba(255,255,255,.05); border-radius:10px; }
+        .user-avatar { width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,#3b82f6,#6366f1); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:13px; overflow:hidden; }
+        .user-avatar img { width:100%; height:100%; object-fit:cover; }
+        .user-name { color:#e2e8f0; font-size:12px; font-weight:600; }
+        .user-role { color:#64748b; font-size:11px; }
+
+        /* ── MAIN ── */
+        .main-wrapper { margin-left:230px; flex:1; display:flex; flex-direction:column; }
+        .topbar { height:60px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 24px; gap:12px; position:sticky; top:0; z-index:100; box-shadow:0 1px 8px rgba(0,0,0,.05); transition:background .3s,border-color .3s; }
+        .topbar-title { font-weight:700; font-size:16px; color:var(--text1); flex-shrink:0; }
+        .topbar-right { margin-left:auto; display:flex; align-items:center; gap:8px; }
+        .icon-btn { width:36px; height:36px; border-radius:10px; border:1px solid var(--border); background:none; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text2); transition:all .15s; text-decoration:none; }
+        .icon-btn:hover { background:var(--surface2); color:var(--text1); }
+        .icon-btn.danger { color:#ef4444; border-color:#fecaca; }
+        .icon-btn.danger:hover { background:#fee2e2; }
+        .sidebar-toggle { display:none; }
+
+        /* ── SEARCH BAR ── */
+        .search-section { background:var(--surface); border-bottom:1px solid var(--border); padding:12px 24px; display:flex; align-items:center; gap:12px; transition:background .3s; }
+        .search-inner { flex:1; max-width:460px; position:relative; }
+        .search-inner i.si { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:14px; pointer-events:none; }
+        .search-inner input { width:100%; padding:10px 38px 10px 36px; border:1.5px solid var(--border2); border-radius:10px; background:var(--input-bg); font-size:13px; color:var(--text1); outline:none; transition:all .2s; }
+        .search-inner input:focus { border-color:#3b82f6; background:var(--surface); box-shadow:0 0 0 3px rgba(59,130,246,.1); }
+        .search-clear-btn { position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; color:#94a3b8; cursor:pointer; font-size:15px; padding:0; display:none; }
+        .search-clear-btn:hover { color:var(--text2); }
+        .search-meta { font-size:12px; color:var(--text2); }
+        .search-meta strong { color:var(--text1); }
+
+        /* ── CONTENT ── */
+        .content { padding:24px; }
+
+        /* ── STATS ── */
+        .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-bottom:24px; }
+        .stat-card { background:var(--surface); border-radius:16px; padding:16px 18px; border:1px solid var(--border); box-shadow:0 2px 8px rgba(0,0,0,.04); transition:transform .2s,background .3s,border-color .3s; }
+        .stat-card:hover { transform:translateY(-2px); }
+        .stat-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:10px; }
+        .stat-icon { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+        .si-blue   { background:#eff6ff; color:#3b82f6; }
+        .si-green  { background:#f0fdf4; color:#16a34a; }
+        .si-purple { background:#faf5ff; color:#9333ea; }
+        .si-amber  { background:#fffbeb; color:#d97706; }
+        .si-red    { background:#fef2f2; color:#dc2626; }
+        .stat-label { font-size:11px; color:var(--text3); font-weight:500; margin-bottom:2px; }
+        .stat-val { font-size:22px; font-weight:700; color:var(--text1); }
+
+        /* ── TABLE CARD ── */
+        .table-card { background:var(--surface); border-radius:18px; border:1px solid var(--border); box-shadow:0 2px 12px rgba(0,0,0,.05); overflow:hidden; transition:background .3s,border-color .3s; }
+        .table-card-header { padding:14px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+        .table-title { font-weight:700; font-size:14px; color:var(--text1); }
+        .btn-primary-custom { background:linear-gradient(135deg,#3b82f6,#6366f1); border:none; border-radius:10px; color:#fff; font-weight:600; font-size:13px; padding:8px 16px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all .2s; box-shadow:0 3px 10px rgba(59,130,246,.3); text-decoration:none; }
+        .btn-primary-custom:hover { transform:translateY(-1px); color:#fff; }
+        .btn-dl { padding:7px 12px; border-radius:8px; font-size:12px; font-weight:500; text-decoration:none; display:inline-flex; align-items:center; gap:5px; border:none; cursor:pointer; transition:all .2s; }
+        .btn-dl:hover { transform:translateY(-1px); }
+        .btn-dl.excel { background:#dcfce7; color:#16a34a; }
+        .btn-dl.pdf   { background:#fee2e2; color:#dc2626; }
+        .table-body-pad { padding:16px 20px 20px; }
+
+        table { width:100%; border-collapse:collapse; }
+        thead th { background:var(--surface2); color:var(--text2); font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.5px; padding:11px 14px; border-bottom:1.5px solid var(--border2); text-align:left; white-space:nowrap; transition:background .3s; }
+        tbody td { font-size:13px; color:var(--text1); padding:11px 14px; border-bottom:1px solid var(--border); vertical-align:middle; transition:background .15s; }
+        tbody tr:last-child td { border-bottom:none; }
+        tbody tr:hover td { background:var(--surface2); }
+
+        .emp-cell { display:flex; align-items:center; gap:10px; }
+        .emp-avatar { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:12px; flex-shrink:0; }
+        .salary-text { color:#16a34a; font-weight:600; }
+        .pf-badge { display:inline-flex; align-items:center; gap:4px; background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; border-radius:6px; padding:3px 9px; font-size:11px; font-weight:500; }
+        .bank-text { font-family:monospace; font-size:12px; color:var(--text2); letter-spacing:.5px; }
+
+        .action-group { display:flex; align-items:center; gap:5px; }
+        .act-btn { width:30px; height:30px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; font-size:14px; cursor:pointer; border:none; transition:all .15s; flex-shrink:0; }
+        .act-btn.edit { background:#fef9c3; color:#92400e; border:1px solid #fde68a; }
+        .act-btn.edit:hover { background:#fde68a; }
+        .act-btn.slip { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }
+        .act-btn.slip:hover { background:#dbeafe; }
+
+        /* ── PAGINATION ── */
+        .pagination-row { display:flex; align-items:center; justify-content:space-between; margin-top:16px; flex-wrap:wrap; gap:10px; }
+        .page-info { font-size:12px; color:var(--text2); background:var(--surface2); border:1px solid var(--border2); border-radius:8px; padding:5px 12px; }
+        .pagination { display:flex; align-items:center; gap:3px; margin:0; padding:0; list-style:none; }
+        .pagination .page-link { width:32px; height:32px; border-radius:8px; border:1px solid var(--border2); display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--text2); text-decoration:none; transition:all .15s; }
+        .pagination .page-link:hover { background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8; }
+        .pagination .page-item.active .page-link { background:linear-gradient(135deg,#3b82f6,#6366f1); border-color:#3b82f6; color:#fff; }
+        .pagination .page-item.disabled .page-link { color:#cbd5e1; pointer-events:none; }
+
+        /* ── MODALS ── */
+        .modal-content { border-radius:18px; border:1px solid var(--border); box-shadow:0 20px 60px rgba(0,0,0,.15); background:var(--surface); color:var(--text1); }
+        .modal-header { border-bottom:1px solid var(--border); padding:18px 22px; }
+        .modal-footer { border-top:1px solid var(--border); padding:14px 22px; }
+        .modal-title { font-weight:700; font-size:15px; color:var(--text1); }
+        .form-label { font-size:12px; font-weight:600; color:var(--text2); margin-bottom:4px; }
+        .form-control,.form-select { border:1.5px solid var(--border2); border-radius:10px; padding:9px 13px; font-size:13px; background:var(--input-bg); color:var(--text1); transition:all .2s; }
+        .form-control:focus,.form-select:focus { border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,.1); }
+        .btn-save { background:linear-gradient(135deg,#3b82f6,#6366f1); border:none; border-radius:10px; color:#fff; font-weight:600; padding:9px 22px; transition:all .2s; box-shadow:0 3px 10px rgba(59,130,246,.3); }
+        .btn-save:hover { transform:translateY(-1px); color:#fff; }
+
+        /* ── PAYSLIP STYLES (screen + print) ── */
+        .payslip-header { background:linear-gradient(135deg,#0f172a,#1e3a5f); color:#fff; border-radius:12px 12px 0 0; padding:20px 24px; }
+        .payslip-company { font-size:18px; font-weight:700; }
+        .payslip-sub { font-size:12px; color:#93c5fd; margin-top:2px; }
+        .payslip-meta { display:flex; gap:12px; margin-top:14px; flex-wrap:wrap; }
+        .payslip-meta-item { background:rgba(255,255,255,.08); border-radius:8px; padding:8px 12px; }
+        .payslip-meta-item label { font-size:10px; color:#93c5fd; text-transform:uppercase; display:block; margin-bottom:2px; }
+        .payslip-meta-item span { font-size:13px; font-weight:600; color:#fff; }
+        .payslip-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; }
+        .payslip-row:last-child { border-bottom:none; }
+        .payslip-section-title { font-size:11px; font-weight:700; color:var(--text2); text-transform:uppercase; letter-spacing:.5px; margin:14px 0 6px; }
+        .payslip-net { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; margin-top:12px; }
+        .payslip-net-label { font-size:13px; font-weight:700; color:#15803d; }
+        .payslip-net-val { font-size:20px; font-weight:800; color:#15803d; }
+
+        /* ── PRINT SCOPE — only #printSlip renders ── */
+        @media print {
+            body > * { display:none !important; }
+            #printSlip { display:block !important; position:fixed; top:0; left:0; width:100%; background:#fff; color:#000; padding:24px; font-family:"Segoe UI",sans-serif; }
+            #printSlip .payslip-header { background:linear-gradient(135deg,#0f172a,#1e3a5f) !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+            #printSlip .payslip-net { background:#f0fdf4 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+        }
+
+        /* Toast */
+        .toast-container { position:fixed; bottom:24px; right:24px; z-index:9999; }
+        .toast-msg { background:#0f172a; color:#fff; padding:10px 18px; border-radius:10px; font-size:13px; margin-top:8px; display:flex; align-items:center; gap:8px; box-shadow:0 4px 16px rgba(0,0,0,.2); animation:slideIn .25s ease; }
+        .toast-msg.success { border-left:3px solid #22c55e; }
+        .toast-msg.warning { border-left:3px solid #f59e0b; }
+        .toast-msg.error   { border-left:3px solid #ef4444; }
+        @keyframes slideIn { from { transform:translateX(40px); opacity:0; } to { transform:translateX(0); opacity:1; } }
+
+        .empty-state { text-align:center; padding:50px 20px; color:var(--text3); }
+        .empty-state i { font-size:52px; display:block; margin-bottom:10px; color:var(--border2); }
+        .empty-state h6 { color:var(--text2); font-size:15px; margin-bottom:4px; }
+
+        @media (max-width:768px) {
+            .sidebar { transform:translateX(-100%); }
+            .sidebar.open { transform:translateX(0); }
+            .main-wrapper { margin-left:0; }
+            .sidebar-toggle { display:flex; }
+            .stats-grid { grid-template-columns:repeat(2,1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-icon"><i class="bi bi-people-fill"></i></div>
+        <div class="logo-text">Prowess<span>tics</span></div>
+    </div>
+    <div class="nav-section">
+        <div class="nav-group-label">Main</div>
+        <a href="/dashboard"   class="nav-item"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+        <a href="/employees"   class="nav-item"><i class="bi bi-person-lines-fill"></i> Employees</a>
+		<a href="/recruitment" class="nav-item"><i class="bi bi-briefcase"></i> Recruitment</a>
+        <a href="/departments" class="nav-item"><i class="bi bi-building"></i> Departments</a>
+        <a href="/attendance"  class="nav-item"><i class="bi bi-calendar-check"></i> Attendance</a>
+        <a href="/salary"      class="nav-item active"><i class="bi bi-cash-coin"></i> Payroll</a>
+		<div class="nav-group-label">Communication</div>
+	  <a href="/em" class="nav-item "><i class="bi bi-envelope-paper"></i> Email Notifications</a>
+		   <div class="nav-group-label">System</div>
+        <div class="nav-group-label">System</div>
+        <a href="/sett" class="nav-item"><i class="bi bi-gear"></i> Settings</a>
+    </div>
+    <div class="sidebar-footer">
+        <div class="user-chip">
+            <div class="user-avatar">
+                <img th:if="${sessionUser.photoBase64 != null}" th:src="${sessionUser.photoBase64}" alt="">
+                <span th:if="${sessionUser.photoBase64 == null}"
+                      th:text="${#strings.toUpperCase(#strings.substring(sessionUser.name,0,1))}">A</span>
+            </div>
+            <div>
+                <div class="user-name" th:text="${sessionUser.name}">Admin</div>
+                <div class="user-role">HR Manager</div>
+            </div>
+        </div>
+    </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<div class="main-wrapper">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <button class="icon-btn sidebar-toggle"
+                onclick="document.getElementById('sidebar').classList.toggle('open')"
+                aria-label="Toggle menu">
+            <i class="bi bi-list" style="font-size:18px"></i>
+        </button>
+        <span class="topbar-title">Payroll Management</span>
+        <div class="topbar-right">
+            <button class="icon-btn" aria-label="Notifications">
+                <i class="bi bi-bell" style="font-size:15px"></i>
+            </button>
+            <a href="/logout" class="icon-btn danger" aria-label="Logout">
+                <i class="bi bi-box-arrow-right" style="font-size:15px"></i>
+            </a>
+        </div>
+    </div>
+
+    <!--
+        ════════════════════════════════════════════════════════
+        SEARCH BAR — server-side GET /salary?keyword=...
+        Searches ALL employees in the database via controller,
+        not just the current page. Pagination links carry the
+        keyword forward so search persists across pages.
+        ════════════════════════════════════════════════════════
+    -->
+    <form method="get" action="/salary" id="searchForm">
+        <div class="search-section">
+            <div class="search-inner">
+                <i class="bi bi-search si"></i>
+                <input type="text"
+                       name="keyword"
+                       id="searchInput"
+                       th:value="${keyword}"
+                       placeholder="Search employee or department across all records…"
+                       autocomplete="off"
+                       oninput="onSearchType(this)">
+                <button type="button" class="search-clear-btn" id="searchClearBtn"
+                        onclick="clearSearch()" title="Clear">
+                    <i class="bi bi-x-circle-fill"></i>
+                </button>
+            </div>
+            <button type="submit" style="padding:9px 18px;border-radius:9px;font-size:13px;font-weight:600;border:none;cursor:pointer;background:linear-gradient(135deg,#3b82f6,#6366f1);color:#fff;display:inline-flex;align-items:center;gap:6px;">
+                <i class="bi bi-search"></i> Search
+            </button>
+            <div class="search-meta">
+                <span th:if="${keyword != null and !#strings.isEmpty(keyword)}">
+                    <i class="bi bi-filter-circle-fill" style="color:#3b82f6;"></i>
+                    <strong th:text="${totalItems}">0</strong> result(s) for
+                    "<em th:text="${keyword}"></em>"
+                    &nbsp;<a href="/salary" style="color:#94a3b8;text-decoration:none;font-size:11px;">✕ clear</a>
+                </span>
+                <span th:unless="${keyword != null and !#strings.isEmpty(keyword)}">
+                    <strong th:text="${totalItems}">0</strong> employees
+                </span>
+            </div>
+        </div>
+    </form>
+
+    <div class="content">
+
+        <!-- STATS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-top"><div class="stat-icon si-blue"><i class="bi bi-people"></i></div></div>
+                <div class="stat-label">Total Employees</div>
+                <div class="stat-val" th:text="${totalEmployees}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-top"><div class="stat-icon si-green"><i class="bi bi-currency-rupee"></i></div></div>
+                <div class="stat-label">Total Monthly Payroll</div>
+                <div class="stat-val">₹<span th:text="${#numbers.formatInteger(totalPayroll,1,'COMMA')}">0</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-top"><div class="stat-icon si-purple"><i class="bi bi-graph-up"></i></div></div>
+                <div class="stat-label">Avg. Salary</div>
+                <div class="stat-val">₹<span th:text="${#numbers.formatInteger(avgSalary,1,'COMMA')}">0</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-top"><div class="stat-icon si-amber"><i class="bi bi-shield-check"></i></div></div>
+                <div class="stat-label">PF Registered</div>
+                <div class="stat-val" th:text="${pfCount}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-top"><div class="stat-icon si-red"><i class="bi bi-bank"></i></div></div>
+                <div class="stat-label">Bank Accounts Linked</div>
+                <div class="stat-val" th:text="${bankLinkedCount}">0</div>
+            </div>
+        </div>
+
+        <!-- TABLE CARD -->
+        <div class="table-card">
+            <div class="table-card-header">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <i class="bi bi-cash-coin" style="color:#3b82f6;font-size:17px"></i>
+                    <span class="table-title">Employee Payroll Records</span>
+                    <span th:if="${keyword != null and !#strings.isEmpty(keyword)}"
+                          style="font-size:12px;color:#3b82f6;background:#eff6ff;padding:2px 10px;border-radius:10px;border:1px solid #bfdbfe;">
+                        "<span th:text="${keyword}"></span>"
+                    </span>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <button class="btn-primary-custom" data-bs-toggle="modal" data-bs-target="#editPayrollModal">
+                        <i class="bi bi-pencil-square"></i> Edit Payroll
+                    </button>
+                    <a href="/salary/download/excel" class="btn-dl excel"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+                    <a href="/salary/download/pdf"   class="btn-dl pdf">  <i class="bi bi-file-earmark-pdf"></i>   PDF</a>
+                </div>
+            </div>
+            <div class="table-body-pad">
+                <div class="table-responsive">
+                    <table id="payrollTable">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th><i class="bi bi-building" style="margin-right:4px"></i>Department</th>
+                                <th><i class="bi bi-currency-rupee" style="margin-right:4px"></i>Gross Salary</th>
+                                <th><i class="bi bi-arrow-down-circle" style="margin-right:4px"></i>PF Deduction</th>
+                                <th><i class="bi bi-currency-rupee" style="margin-right:4px"></i>Net Salary</th>
+                                <th><i class="bi bi-bank" style="margin-right:4px"></i>Bank Account</th>
+                                <th><i class="bi bi-shield-check" style="margin-right:4px"></i>PF Number</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payrollTableBody">
+                            <tr th:each="s : ${students}"
+                                th:id="'pr-' + ${s.id}"
+                                th:data-name="${s.name}"
+                                th:data-dept="${s.department}"
+                                th:data-desg="${s.designation}"
+                                th:data-salary="${s.salary}"
+                                th:data-bank="${s.bankAccount}"
+                                th:data-pf="${s.pfNumber}">
+                                <td>
+                                    <div class="emp-cell">
+                                        <div class="emp-avatar"
+                                             th:style="${s.id % 4 == 0} ? 'background:linear-gradient(135deg,#3b82f6,#6366f1)'
+                                                      : (${s.id % 4 == 1} ? 'background:linear-gradient(135deg,#9333ea,#ec4899)'
+                                                      : (${s.id % 4 == 2} ? 'background:linear-gradient(135deg,#16a34a,#15803d)'
+                                                      : 'background:linear-gradient(135deg,#d97706,#f59e0b)'))">
+                                            <span th:text="${#strings.toUpperCase(#strings.substring(s.name,0,1))}">A</span>
+                                        </div>
+                                        <div>
+                                            <div style="font-weight:600;font-size:13px;" th:text="${s.name}"></div>
+                                            <div style="font-size:11px;color:var(--text3);" th:text="${s.designation}"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="color:var(--text2);font-size:12px;" th:text="${s.department}"></td>
+                                <td class="salary-text" th:text="'₹' + ${#numbers.formatInteger(s.salary,1,'COMMA')}"></td>
+                                <td style="color:#dc2626;font-size:12px;font-weight:500;"
+                                    th:text="'₹' + ${#numbers.formatInteger(s.salary * 0.12,1,'COMMA')}"></td>
+                                <td style="color:#16a34a;font-weight:700;"
+                                    th:text="'₹' + ${#numbers.formatInteger(s.salary * 0.88,1,'COMMA')}"></td>
+                                <td>
+                                    <span class="bank-text"
+                                          th:text="${s.bankAccount != null and !#strings.isEmpty(s.bankAccount)} ? ${s.bankAccount} : '—'">
+                                    </span>
+                                </td>
+                                <td>
+                                    <span th:if="${s.pfNumber != null and !#strings.isEmpty(s.pfNumber)}" class="pf-badge">
+                                        <i class="bi bi-shield-check"></i>
+                                        <span th:text="${s.pfNumber}"></span>
+                                    </span>
+                                    <span th:unless="${s.pfNumber != null and !#strings.isEmpty(s.pfNumber)}"
+                                          style="color:var(--text3);font-size:12px;">—</span>
+                                </td>
+                                <td>
+                                    <div class="action-group">
+                                        <button class="act-btn edit"
+                                                th:data-id="${s.id}"
+                                                th:data-name="${s.name}"
+                                                th:data-salary="${s.salary}"
+                                                th:data-bank="${s.bankAccount}"
+                                                th:data-pf="${s.pfNumber}"
+                                                onclick="openPayrollEdit(this)"
+                                                title="Edit payroll">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <!--
+                                            PAYSLIP DOWNLOAD — data attributes carry all fields
+                                            needed to render the slip without a server call.
+                                            The handler populates a hidden #printSlip div and
+                                            calls window.print() which, via @media print, hides
+                                            everything except #printSlip.
+                                        -->
+                                        <button class="act-btn slip"
+                                                th:data-id="${s.id}"
+                                                th:data-name="${s.name}"
+                                                th:data-dept="${s.department}"
+                                                th:data-desg="${s.designation}"
+                                                th:data-salary="${s.salary}"
+                                                th:data-bank="${s.bankAccount}"
+                                                th:data-pf="${s.pfNumber}"
+                                                onclick="openPayslip(this)"
+                                                title="View / Download Payslip">
+                                            <i class="bi bi-file-earmark-text"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="empty-state" th:if="${#lists.isEmpty(students)}">
+                        <i class="bi bi-cash-coin"></i>
+                        <h6>No payroll records found</h6>
+                        <p>Add employees first or adjust the search term.</p>
+                    </div>
+                </div>
+
+                <!--
+                    PAGINATION — keyword carried in every page link so search
+                    state is preserved when moving between pages.
+                -->
+                <div class="pagination-row" th:unless="${#lists.isEmpty(students)}">
+                    <div class="page-info">
+                        Page <strong th:text="${currentPage + 1}">1</strong>
+                        of <strong th:text="${totalPages}">1</strong>
+                        &nbsp;·&nbsp;
+                        <strong th:text="${totalItems}">0</strong> record(s)
+                        <span th:if="${keyword != null and !#strings.isEmpty(keyword)}"
+                              style="color:#3b82f6;">matching "<span th:text="${keyword}"></span>"</span>
+                    </div>
+                    <ul class="pagination">
+                        <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                            <a class="page-link"
+                               th:href="@{/salary(page=${currentPage - 1}, keyword=${keyword})}">
+                                <i class="bi bi-chevron-left" style="font-size:11px;"></i>
+                            </a>
+                        </li>
+                        <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                            <li class="page-item"
+                                th:classappend="${i == currentPage} ? 'active'"
+                                th:if="${totalPages <= 7 or i == 0 or i == totalPages - 1 or (i >= currentPage - 2 and i <= currentPage + 2)}">
+                                <a class="page-link"
+                                   th:href="@{/salary(page=${i}, keyword=${keyword})}"
+                                   th:text="${i + 1}">1</a>
+                            </li>
+                        </th:block>
+                        <li class="page-item" th:classappend="${currentPage + 1 == totalPages} ? 'disabled'">
+                            <a class="page-link"
+                               th:href="@{/salary(page=${currentPage + 1}, keyword=${keyword})}">
+                                <i class="bi bi-chevron-right" style="font-size:11px;"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div><!-- /content -->
+</div><!-- /main-wrapper -->
+
+<!-- ── TOAST ── -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ══════════════════════════════════
+     EDIT PAYROLL MODAL
+══════════════════════════════════ -->
+<div class="modal fade" id="editPayrollModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-pencil-square me-2 text-warning"></i>
+                    Edit Payroll — <span id="editPayrollName" style="color:#d97706;"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/salary/update" method="post" id="payrollEditForm">
+                <input type="hidden" name="id" id="payrollEditId">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Gross Salary (₹)</label>
+                            <input type="number" name="salary" id="payrollEditSalary" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Bank Account Number</label>
+                            <input type="text" name="bankAccount" id="payrollEditBank" class="form-control" placeholder="e.g. 1234567890">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">PF Number</label>
+                            <input type="text" name="pfNumber" id="payrollEditPf" class="form-control" placeholder="e.g. TN/GN/1234567/000/0000000">
+                        </div>
+                    </div>
+                    <div style="background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:14px;border:1px solid var(--border2);">
+                        <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;margin-bottom:8px;">Salary Preview</div>
+                        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                            <span style="color:var(--text2);">Gross</span><span id="previewGross" style="font-weight:600;">₹0</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                            <span style="color:var(--text2);">PF Deduction (12%)</span><span id="previewPF" style="color:#dc2626;font-weight:600;">-₹0</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-top:6px;padding-top:6px;border-top:1px solid var(--border2);">
+                            <span style="color:#15803d;">Net Salary</span><span id="previewNet" style="color:#15803d;">₹0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-save"><i class="bi bi-save me-1"></i> Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAYSLIP VIEW MODAL
+══════════════════════════════════ -->
+<div class="modal fade" id="payslipModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:520px;">
+        <div class="modal-content" style="border-radius:18px;overflow:hidden;">
+            <div class="payslip-header">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div>
+                        <div class="payslip-company">Prowesstics HR</div>
+                        <div class="payslip-sub">Employee Payslip</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-size:11px;color:#93c5fd;" id="psMonth">—</div>
+                        <div style="font-size:11px;color:#64748b;margin-top:2px;">Pay Period</div>
+                    </div>
+                </div>
+                <div class="payslip-meta">
+                    <div class="payslip-meta-item"><label>Employee</label><span id="psName">—</span></div>
+                    <div class="payslip-meta-item"><label>Department</label><span id="psDept">—</span></div>
+                    <div class="payslip-meta-item"><label>Designation</label><span id="psDesg">—</span></div>
+                </div>
+            </div>
+            <div class="modal-body" style="padding:18px 22px;">
+                <div class="payslip-section-title">Earnings</div>
+                <div class="payslip-row"><span>Basic Salary (75%)</span><span id="psBasic" style="font-weight:600;color:#16a34a;">₹0</span></div>
+                <div class="payslip-row"><span>HRA (20%)</span><span id="psHRA" style="font-weight:600;color:#16a34a;">₹0</span></div>
+                <div class="payslip-row"><span>Special Allowance (5%)</span><span id="psSpecial" style="font-weight:600;color:#16a34a;">₹0</span></div>
+                <div class="payslip-row" style="font-weight:700;"><span>Gross Earnings</span><span id="psGross" style="color:#16a34a;">₹0</span></div>
+                <div class="payslip-section-title" style="margin-top:16px;">Deductions</div>
+                <div class="payslip-row"><span>Provident Fund (12%)</span><span id="psPF" style="color:#dc2626;font-weight:600;">₹0</span></div>
+                <div class="payslip-row"><span>Professional Tax</span><span style="color:#dc2626;font-weight:600;">₹200</span></div>
+                <div class="payslip-net">
+                    <div>
+                        <div class="payslip-net-label">Net Take-Home</div>
+                        <div style="font-size:11px;color:#64748b;margin-top:2px;">After all deductions</div>
+                    </div>
+                    <div id="psNet" class="payslip-net-val">₹0</div>
+                </div>
+                <div style="margin-top:14px;background:var(--surface2);border-radius:10px;padding:12px 14px;border:1px solid var(--border2);">
+                    <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;margin-bottom:6px;">Bank Details</div>
+                    <div style="font-size:12px;color:var(--text2);">Account No: <strong id="psBank" style="font-family:monospace;">—</strong></div>
+                    <div style="font-size:12px;color:var(--text2);margin-top:3px;">PF Number: <strong id="psPfNo">—</strong></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                <!--
+                    DOWNLOAD PDF — calls downloadPayslip() which populates
+                    the hidden #printSlip div with the same data and invokes
+                    window.print(). The @media print rule hides the rest of
+                    the page so only the slip renders in the print dialogue.
+                    Users can save as PDF from the browser's print dialog.
+                -->
+                <button class="btn btn-save" onclick="downloadPayslip()">
+                    <i class="bi bi-download me-1"></i> Download PDF
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--
+    ════════════════════════════════════════════════════════════
+    HIDDEN PRINT SLIP — rendered off-screen, visible only when
+    window.print() is called (via @media print rules above).
+    ════════════════════════════════════════════════════════════
+-->
+<div id="printSlip" style="display:none;"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+/* ════════════════════════════════════════════════════════════════
+   TOAST
+════════════════════════════════════════════════════════════════ */
+function showToast(msg, type) {
+    type = type || 'success';
+    var icons  = { success:'bi-check-circle-fill', warning:'bi-exclamation-circle-fill', error:'bi-x-circle-fill' };
+    var colors = { success:'#22c55e', warning:'#f59e0b', error:'#ef4444' };
+    var el = document.createElement('div');
+    el.className = 'toast-msg ' + type;
+    el.innerHTML = '<i class="bi ' + icons[type] + '" style="color:' + colors[type] + '"></i> ' + msg;
+    document.getElementById('toastContainer').appendChild(el);
+    setTimeout(function () { el.remove(); }, 3200);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   SEARCH
+   Server-side: debounced form submit → GET /salary?keyword=...
+   Controller uses searchEmployees() against full DB table.
+   Pagination links already carry keyword= param (see Thymeleaf).
+════════════════════════════════════════════════════════════════ */
+var _st;
+function onSearchType(input) {
+    document.getElementById('searchClearBtn').style.display = input.value ? 'block' : 'none';
+    clearTimeout(_st);
+    _st = setTimeout(function () { document.getElementById('searchForm').submit(); }, 1000);
+}
+
+function clearSearch() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchClearBtn').style.display = 'none';
+    window.location.href = '/salary';
+}
+
+window.addEventListener('DOMContentLoaded', function () {
+    var si = document.getElementById('searchInput');
+    if (si && si.value.trim()) {
+        document.getElementById('searchClearBtn').style.display = 'block';
+    }
+});
+
+/* ════════════════════════════════════════════════════════════════
+   LIVE PREVIEW IN EDIT MODAL
+════════════════════════════════════════════════════════════════ */
+function updatePreview() {
+    var gross = parseFloat(document.getElementById('payrollEditSalary').value) || 0;
+    var pf    = gross * 0.12;
+    var net   = gross - pf;
+    document.getElementById('previewGross').textContent = '₹' + gross.toLocaleString('en-IN');
+    document.getElementById('previewPF').textContent    = '-₹' + Math.round(pf).toLocaleString('en-IN');
+    document.getElementById('previewNet').textContent   = '₹' + Math.round(net).toLocaleString('en-IN');
+}
+document.getElementById('payrollEditSalary').addEventListener('input', updatePreview);
+
+/* ════════════════════════════════════════════════════════════════
+   OPEN PAYROLL EDIT MODAL
+════════════════════════════════════════════════════════════════ */
+function openPayrollEdit(btn) {
+    document.getElementById('payrollEditId').value         = btn.dataset.id;
+    document.getElementById('editPayrollName').textContent = btn.dataset.name;
+    document.getElementById('payrollEditSalary').value     = btn.dataset.salary || '';
+    document.getElementById('payrollEditBank').value       = btn.dataset.bank   || '';
+    document.getElementById('payrollEditPf').value         = btn.dataset.pf     || '';
+    updatePreview();
+    new bootstrap.Modal(document.getElementById('editPayrollModal')).show();
+}
+
+/* ════════════════════════════════════════════════════════════════
+   OPEN PAYSLIP VIEW MODAL
+   Populates both the visible modal AND the hidden #printSlip div.
+════════════════════════════════════════════════════════════════ */
+function openPayslip(btn) {
+    var gross   = parseFloat(btn.dataset.salary) || 0;
+    var basic   = Math.round(gross * 0.75);
+    var hra     = Math.round(gross * 0.20);
+    var special = Math.round(gross * 0.05);
+    var pf      = Math.round(gross * 0.12);
+    var net     = gross - pf - 200;
+    var now     = new Date();
+    var month   = now.toLocaleString('default', {month:'long'}) + ' ' + now.getFullYear();
+
+    // Populate modal fields
+    document.getElementById('psName').textContent    = btn.dataset.name  || '—';
+    document.getElementById('psDept').textContent    = btn.dataset.dept  || '—';
+    document.getElementById('psDesg').textContent    = btn.dataset.desg  || '—';
+    document.getElementById('psMonth').textContent   = month;
+    document.getElementById('psBasic').textContent   = '₹' + basic.toLocaleString('en-IN');
+    document.getElementById('psHRA').textContent     = '₹' + hra.toLocaleString('en-IN');
+    document.getElementById('psSpecial').textContent = '₹' + special.toLocaleString('en-IN');
+    document.getElementById('psGross').textContent   = '₹' + gross.toLocaleString('en-IN');
+    document.getElementById('psPF').textContent      = '₹' + pf.toLocaleString('en-IN');
+    document.getElementById('psNet').textContent     = '₹' + net.toLocaleString('en-IN');
+    document.getElementById('psBank').textContent    = btn.dataset.bank || '—';
+    document.getElementById('psPfNo').textContent    = btn.dataset.pf   || '—';
+
+    // Pre-build print slip (same content, plain HTML for @media print)
+    buildPrintSlip({
+        name: btn.dataset.name, dept: btn.dataset.dept, desg: btn.dataset.desg,
+        month: month, gross: gross, basic: basic, hra: hra, special: special,
+        pf: pf, net: net, bank: btn.dataset.bank || '—', pfNo: btn.dataset.pf || '—'
+    });
+
+    new bootstrap.Modal(document.getElementById('payslipModal')).show();
+}
+
+/* ════════════════════════════════════════════════════════════════
+   BUILD PRINT SLIP — injects printable HTML into #printSlip
+════════════════════════════════════════════════════════════════ */
+function fmt(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+
+function buildPrintSlip(d) {
+    var html = [
+        '<div style="font-family:Segoe UI,sans-serif;max-width:600px;margin:0 auto;">',
+        '<div style="background:#0f172a;color:#fff;padding:20px 24px;border-radius:10px 10px 0 0;">',
+        '<div style="font-size:20px;font-weight:700;">Prowesstics HR</div>',
+        '<div style="font-size:12px;color:#93c5fd;margin-top:2px;">Employee Payslip</div>',
+        '<table style="width:100%;margin-top:14px;"><tr>',
+        '<td style="background:rgba(255,255,255,.08);border-radius:6px;padding:8px 12px;margin-right:8px;">',
+        '<div style="font-size:10px;color:#93c5fd;">EMPLOYEE</div>',
+        '<div style="font-size:13px;font-weight:600;">' + d.name + '</div></td>',
+        '<td style="background:rgba(255,255,255,.08);border-radius:6px;padding:8px 12px;">',
+        '<div style="font-size:10px;color:#93c5fd;">DEPARTMENT</div>',
+        '<div style="font-size:13px;font-weight:600;">' + d.dept + '</div></td>',
+        '<td style="background:rgba(255,255,255,.08);border-radius:6px;padding:8px 12px;">',
+        '<div style="font-size:10px;color:#93c5fd;">DESIGNATION</div>',
+        '<div style="font-size:13px;font-weight:600;">' + d.desg + '</div></td>',
+        '<td style="background:rgba(255,255,255,.08);border-radius:6px;padding:8px 12px;">',
+        '<div style="font-size:10px;color:#93c5fd;">PAY PERIOD</div>',
+        '<div style="font-size:13px;font-weight:600;">' + d.month + '</div></td>',
+        '</tr></table></div>',
+        '<div style="padding:18px 24px;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 10px 10px;">',
+        '<div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;margin:0 0 6px;">EARNINGS</div>',
+        row('Basic Salary (75%)', fmt(d.basic), '#16a34a'),
+        row('HRA (20%)',           fmt(d.hra),   '#16a34a'),
+        row('Special Allowance (5%)', fmt(d.special), '#16a34a'),
+        rowBold('Gross Earnings', fmt(d.gross), '#16a34a'),
+        '<div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;margin:14px 0 6px;">DEDUCTIONS</div>',
+        row('Provident Fund (12%)', fmt(d.pf), '#dc2626'),
+        row('Professional Tax',     '₹200',    '#dc2626'),
+        '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:14px 16px;margin-top:12px;display:flex;justify-content:space-between;">',
+        '<div><div style="font-size:13px;font-weight:700;color:#15803d;">Net Take-Home</div>',
+        '<div style="font-size:11px;color:#64748b;">After all deductions</div></div>',
+        '<div style="font-size:20px;font-weight:800;color:#15803d;">' + fmt(d.net) + '</div></div>',
+        '<div style="margin-top:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;">',
+        '<div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;margin-bottom:6px;">BANK DETAILS</div>',
+        '<div style="font-size:12px;color:#475569;">Account No: <strong style="font-family:monospace;">' + d.bank + '</strong></div>',
+        '<div style="font-size:12px;color:#475569;margin-top:3px;">PF Number: <strong>' + d.pfNo + '</strong></div>',
+        '</div></div></div>'
+    ].join('');
+    document.getElementById('printSlip').innerHTML = html;
+}
+
+function row(label, val, color) {
+    return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:13px;">' +
+           '<span>' + label + '</span><span style="font-weight:600;color:' + color + ';">' + val + '</span></div>';
+}
+function rowBold(label, val, color) {
+    return '<div style="display:flex;justify-content:space-between;padding:8px 0;font-size:13px;font-weight:700;">' +
+           '<span>' + label + '</span><span style="color:' + color + ';">' + val + '</span></div>';
+}
+
+/* ════════════════════════════════════════════════════════════════
+   DOWNLOAD PAYSLIP
+   Makes #printSlip briefly visible, calls window.print(),
+   then restores it. The @media print rule hides the rest of
+   the page so the browser's print/save-PDF dialogue shows only
+   the payslip.
+════════════════════════════════════════════════════════════════ */
+function downloadPayslip() {
+    var name = document.getElementById('psName').textContent;
+    // Close modal first so it doesn't appear in the printout
+    var modalEl = document.getElementById('payslipModal');
+    var bsModal = bootstrap.Modal.getInstance(modalEl);
+    if (bsModal) bsModal.hide();
+
+    setTimeout(function () {
+        document.getElementById('printSlip').style.display = 'block';
+        window.print();
+        // After print dialogue closes, hide it again
+        setTimeout(function () {
+            document.getElementById('printSlip').style.display = 'none';
+        }, 1000);
+    }, 300);
+
+    showToast('Print / Save PDF dialogue opened for ' + name, 'success');
+}
+
+/* ════════════════════════════════════════════════════════════════
+   MOBILE SIDEBAR
+════════════════════════════════════════════════════════════════ */
+document.addEventListener('click', function (e) {
+    var sidebar = document.getElementById('sidebar');
+    if (sidebar.classList.contains('open') &&
+        !sidebar.contains(e.target) &&
+        !e.target.closest('.sidebar-toggle')) {
+        sidebar.classList.remove('open');
+    }
+});
+</script>
+</body>
+</html>

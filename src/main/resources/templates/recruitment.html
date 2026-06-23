@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Recruitment Pipeline – Prowesstics</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════
+   RESET & ROOT TOKENS
+═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Brand */
+  --primary:       #2563EB;
+  --primary-light: #DBEAFE;
+  --primary-dark:  #1D4ED8;
+  --indigo:        #6366F1;
+  --success:       #10B981;
+  --success-light: #D1FAE5;
+  --danger:        #EF4444;
+  --danger-light:  #FEE2E2;
+  --warning:       #F59E0B;
+  --warning-light: #FEF3C7;
+  --purple:        #8B5CF6;
+  --purple-light:  #EDE9FE;
+  --pink:          #EC4899;
+  --pink-light:    #FCE7F3;
+  --cyan:          #06B6D4;
+  --cyan-light:    #CFFAFE;
+  --amber:         #D97706;
+  --amber-light:   #FEF3C7;
+
+  /* Neutrals */
+  --navy:          #0F172A;
+  --navy-2:        #1E293B;
+  --slate:         #334155;
+  --muted:         #64748B;
+  --light:         #94A3B8;
+  --border:        #E2E8F0;
+  --surface:       #F8FAFC;
+  --white:         #FFFFFF;
+  --bg:            #F1F5F9;
+
+  /* Layout */
+  --sidebar-w:     240px;
+  --topbar-h:      60px;
+  --radius-sm:     8px;
+  --radius-md:     12px;
+  --radius-lg:     16px;
+  --shadow-sm:     0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:     0 4px 12px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.04);
+  --shadow-lg:     0 12px 32px rgba(0,0,0,.10), 0 4px 12px rgba(0,0,0,.06);
+}
+
+html, body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--navy);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════════════════════════════════
+   LAYOUT SHELL
+═══════════════════════════════════════════ */
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ═══════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════ */
+.sidebar {
+  width: var(--sidebar-w);
+  min-height: 100vh;
+  background: var(--navy);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 300;
+  transition: transform .25s cubic-bezier(.4,0,.2,1);
+  overflow: hidden;
+}
+
+.sb-logo {
+  padding: 20px 18px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  flex-shrink: 0;
+}
+.sb-logo-mark {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--indigo));
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 15px; font-weight: 800;
+  letter-spacing: -1px;
+  flex-shrink: 0;
+}
+.sb-logo-text {
+  font-size: 16px; font-weight: 700;
+  color: #fff;
+  letter-spacing: -.3px;
+}
+.sb-logo-text span { color: #93C5FD; }
+
+.sb-nav {
+  flex: 1;
+  padding: 12px 10px;
+  overflow-y: auto;
+}
+.sb-nav::-webkit-scrollbar { width: 3px; }
+.sb-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 4px; }
+
+.sb-label {
+  font-size: 10px; font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 0 10px;
+  margin: 18px 0 6px;
+  display: block;
+}
+.sb-label:first-child { margin-top: 4px; }
+
+.sb-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 500;
+  color: #94A3B8;
+  text-decoration: none;
+  transition: all .15s ease;
+  margin-bottom: 2px;
+  cursor: pointer;
+  position: relative;
+  border: none; background: none; width: 100%; text-align: left;
+}
+.sb-item:hover {
+  background: rgba(255,255,255,.06);
+  color: #E2E8F0;
+}
+.sb-item.active {
+  background: rgba(37,99,235,.18);
+  color: #93C5FD;
+  font-weight: 600;
+}
+.sb-item.active::before {
+  content: '';
+  position: absolute;
+  left: -10px; top: 50%;
+  transform: translateY(-50%);
+  width: 3px; height: 22px;
+  background: var(--primary);
+  border-radius: 0 3px 3px 0;
+}
+.sb-item i {
+  font-size: 15px; width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.sb-item.active i { color: var(--primary); }
+.sb-badge {
+  margin-left: auto;
+  background: rgba(37,99,235,.25);
+  color: #60A5FA;
+  font-size: 10px; font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 20px;
+}
+
+.sb-footer {
+  padding: 14px;
+  border-top: 1px solid rgba(255,255,255,.07);
+  flex-shrink: 0;
+}
+.sb-user {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  background: rgba(255,255,255,.05);
+  border-radius: var(--radius-sm);
+}
+.sb-avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--indigo));
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 700; font-size: 13px;
+  flex-shrink: 0;
+}
+.sb-user-name { color: #E2E8F0; font-size: 12.5px; font-weight: 600; }
+.sb-user-role { color: #64748B; font-size: 11px; }
+
+/* ═══════════════════════════════════════════
+   MAIN WRAPPER
+═══════════════════════════════════════════ */
+.main {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ═══════════════════════════════════════════
+   TOPBAR
+═══════════════════════════════════════════ */
+.topbar {
+  height: var(--topbar-h);
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 12px;
+  position: sticky; top: 0; z-index: 200;
+  box-shadow: var(--shadow-sm);
+}
+.topbar-title {
+  font-size: 15px; font-weight: 700;
+  color: var(--navy);
+  flex-shrink: 0;
+  display: flex; align-items: center; gap: 8px;
+}
+.topbar-title i {
+  color: var(--primary);
+  font-size: 17px;
+}
+
+.search-wrap {
+  flex: 1;
+  max-width: 400px;
+  position: relative;
+}
+.search-wrap i {
+  position: absolute; left: 12px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--light); font-size: 14px;
+  pointer-events: none;
+}
+.search-wrap input {
+  width: 100%;
+  padding: 9px 14px 9px 36px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font-family: inherit;
+  font-size: 13px; color: var(--navy);
+  outline: none;
+  transition: all .2s ease;
+}
+.search-wrap input:focus {
+  border-color: var(--primary);
+  background: var(--white);
+  box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+}
+.search-wrap input::placeholder { color: var(--light); }
+
+.tb-right {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 8px;
+}
+.icon-btn {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--muted);
+  position: relative;
+  transition: all .15s ease;
+  flex-shrink: 0;
+}
+.icon-btn:hover {
+  background: var(--surface);
+  color: var(--navy);
+  border-color: #CBD5E1;
+}
+.icon-btn.danger { color: var(--danger); border-color: #FECACA; }
+.icon-btn.danger:hover { background: var(--danger-light); }
+.notif-dot {
+  width: 7px; height: 7px;
+  background: var(--danger);
+  border-radius: 50%;
+  position: absolute; top: 6px; right: 6px;
+  border: 2px solid var(--white);
+}
+.toggle-btn { display: none; }
+
+/* ═══════════════════════════════════════════
+   CONTENT AREA
+═══════════════════════════════════════════ */
+.content {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ═══════════════════════════════════════════
+   KPI / STAT CARDS
+═══════════════════════════════════════════ */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.kpi-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  display: flex; align-items: center; gap: 14px;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.kpi-icon {
+  width: 46px; height: 46px;
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.kpi-icon.blue  { background: var(--primary-light); color: var(--primary); }
+.kpi-icon.green { background: var(--success-light); color: var(--success); }
+.kpi-icon.purp  { background: var(--purple-light);  color: var(--purple);  }
+.kpi-icon.amber { background: var(--amber-light);   color: var(--amber);   }
+.kpi-num {
+  font-size: 26px; font-weight: 800;
+  color: var(--navy);
+  line-height: 1;
+  letter-spacing: -1px;
+}
+.kpi-label {
+  font-size: 12px; font-weight: 500;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.kpi-sub {
+  font-size: 11px;
+  color: var(--light);
+  margin-top: 1px;
+}
+
+/* ═══════════════════════════════════════════
+   STATS GRID (Stage Counts)
+═══════════════════════════════════════════ */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+}
+.scard {
+  background: var(--white);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .15s;
+  overflow: hidden;
+}
+.scard:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.scard.active-filter {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+}
+.scard-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  margin-bottom: 10px;
+}
+.scard-val {
+  font-size: 24px; font-weight: 800;
+  color: var(--navy);
+  line-height: 1;
+  letter-spacing: -1px;
+}
+.scard-label {
+  font-size: 11px; font-weight: 500;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.scard-trend {
+  font-size: 10.5px;
+  margin-top: 5px;
+  display: flex; align-items: center; gap: 3px;
+  font-weight: 500;
+}
+
+/* ═══════════════════════════════════════════
+   PIPELINE TABS
+═══════════════════════════════════════════ */
+.ptabs-wrap {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 6px;
+  display: flex;
+  gap: 3px;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+.ptabs-wrap::-webkit-scrollbar { height: 3px; }
+.ptabs-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.ptab {
+  display: flex; align-items: center; gap: 5px;
+  padding: 8px 13px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 12px; font-weight: 600;
+  color: var(--muted);
+  border: none; background: none;
+  white-space: nowrap;
+  transition: all .18s ease;
+  flex-shrink: 0;
+}
+.ptab:hover { background: var(--surface); color: var(--slate); }
+.ptab.active { color: #fff; }
+.ptab .cnt {
+  font-size: 10px;
+  background: rgba(255,255,255,.25);
+  padding: 1px 6px;
+  border-radius: 20px;
+  font-weight: 700;
+}
+/* Active color classes */
+.ptab.t-all.active        { background: linear-gradient(135deg, var(--primary), var(--indigo)); }
+.ptab.t-app.active        { background: #64748B; }
+.ptab.t-rev.active        { background: var(--cyan); }
+.ptab.t-shl.active        { background: var(--success); }
+.ptab.t-ass.active        { background: var(--purple); }
+.ptab.t-int.active        { background: var(--pink); }
+.ptab.t-sel.active        { background: #4338CA; }
+.ptab.t-off.active        { background: var(--amber); }
+.ptab.t-joi.active        { background: var(--success); }
+.ptab.t-rej.active        { background: var(--danger); }
+
+/* ═══════════════════════════════════════════
+   TABLE CARD
+═══════════════════════════════════════════ */
+.tcard {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.tcard-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap; gap: 10px;
+  background: var(--white);
+}
+.tcard-title {
+  font-size: 14px; font-weight: 700;
+  color: var(--navy);
+  display: flex; align-items: center; gap: 7px;
+}
+.tcard-title i { color: var(--primary); }
+.tcard-actions {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+
+/* Buttons */
+.btn-xs {
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 12px; font-weight: 600;
+  border: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px;
+  transition: all .2s ease;
+  font-family: inherit;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--indigo));
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(37,99,235,.3);
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(37,99,235,.4);
+}
+.btn-excel {
+  background: var(--success-light);
+  color: #059669;
+  border: 1px solid #A7F3D0;
+}
+.btn-excel:hover { background: #A7F3D0; transform: translateY(-1px); }
+.btn-csv {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  border: 1px solid #BFDBFE;
+}
+.btn-csv:hover { background: #BFDBFE; transform: translateY(-1px); }
+
+/* Table */
+.tpad { padding: 0; }
+.tpad > div { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+thead th {
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  padding: 11px 16px;
+  border-bottom: 1.5px solid var(--border);
+  white-space: nowrap;
+  position: sticky;
+  top: var(--topbar-h);
+}
+tbody td {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  color: var(--navy-2);
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr { transition: background .12s; }
+tbody tr:hover td { background: #F0F7FF; }
+/* Alternating rows */
+tbody tr:nth-child(even) td { background: #FAFCFF; }
+tbody tr:nth-child(even):hover td { background: #F0F7FF; }
+
+.candidate-cell .cname {
+  font-weight: 600; font-size: 13.5px; color: var(--navy);
+}
+.candidate-cell .cinfo {
+  font-size: 11px; color: var(--muted); margin-top: 1px;
+}
+.exp-tag {
+  display: inline-block;
+  background: var(--surface);
+  color: var(--slate);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 11.5px; font-weight: 600;
+  border: 1px solid var(--border);
+}
+
+/* ═══════════════════════════════════════════
+   STAGE BADGES
+═══════════════════════════════════════════ */
+.sbadge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+}
+.sb-applied    { background: #F1F5F9; color: #475569; }
+.sb-review     { background: #CFFAFE; color: #0E7490; }
+.sb-shortlist  { background: var(--success-light); color: #047857; }
+.sb-assessment { background: var(--purple-light);  color: #6D28D9; }
+.sb-interview  { background: var(--pink-light);    color: #9D174D; }
+.sb-selected   { background: #E0E7FF; color: #3730A3; }
+.sb-offer      { background: var(--amber-light);   color: #92400E; }
+.sb-joined     { background: #D1FAE5; color: #065F46; }
+.sb-rejected   { background: var(--danger-light);  color: #991B1B; }
+
+/* ═══════════════════════════════════════════
+   ACTION BUTTONS
+═══════════════════════════════════════════ */
+.action-row { display: flex; align-items: center; gap: 5px; }
+.a-btn {
+  width: 30px; height: 30px;
+  border-radius: var(--radius-sm);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: all .15s ease;
+}
+.a-view  { background: var(--primary-light); color: var(--primary-dark); border-color: #BFDBFE; }
+.a-view:hover  { background: #BFDBFE; }
+.a-edit  { background: #FEF9C3; color: #854D0E; border-color: #FDE68A; }
+.a-edit:hover  { background: #FDE68A; }
+.a-del   { background: var(--danger-light); color: #991B1B; border-color: #FECACA; }
+.a-del:hover   { background: #FECACA; }
+.a-move  { background: var(--success-light); color: #065F46; border-color: #A7F3D0; }
+.a-move:hover  { background: #A7F3D0; }
+
+/* ═══════════════════════════════════════════
+   STAGE MINI SELECT (inline)
+═══════════════════════════════════════════ */
+.stage-mini-sel {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  font-size: 12px; font-weight: 600;
+  color: var(--slate);
+  background: var(--surface);
+  cursor: pointer; outline: none;
+  max-width: 138px;
+  font-family: inherit;
+  transition: border-color .15s;
+}
+.stage-mini-sel:focus { border-color: var(--primary); }
+
+/* ═══════════════════════════════════════════
+   MODALS
+═══════════════════════════════════════════ */
+.modal-content {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+}
+.modal-header {
+  border-bottom: 1px solid var(--border);
+  padding: 18px 22px;
+}
+.modal-footer {
+  border-top: 1px solid var(--border);
+  padding: 14px 22px;
+}
+.modal-title {
+  font-weight: 700; font-size: 15px; color: var(--navy);
+}
+
+/* Form controls */
+.form-label {
+  font-size: 12px; font-weight: 600;
+  color: var(--slate);
+  margin-bottom: 4px;
+  display: block;
+}
+.form-control, .form-select {
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 13px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--navy);
+  background: var(--surface);
+  transition: all .2s ease;
+  outline: none;
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--primary);
+  background: var(--white);
+  box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+}
+.form-control::placeholder { color: var(--light); }
+textarea.form-control { resize: vertical; }
+
+/* Conditional form sections */
+.section-box { border-radius: var(--radius-md); padding: 16px; margin-top: 4px; }
+.section-box.purple { background: #FAF5FF; border: 1.5px solid #DDD6FE; }
+.section-box.red    { background: #FFF5F5; border: 1.5px solid #FECACA; }
+.section-box.amber  { background: #FFFBEB; border: 1.5px solid #FDE68A; }
+.section-box.green  { background: #F0FDF4; border: 1.5px solid #A7F3D0; }
+.section-label {
+  font-size: 12px; font-weight: 700;
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 5px;
+}
+
+/* Profile view modal */
+.profile-avatar {
+  width: 54px; height: 54px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 800;
+  flex-shrink: 0; color: #fff;
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.di label {
+  font-size: 10.5px; font-weight: 700;
+  color: var(--light);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  display: block; margin-bottom: 2px;
+}
+.di span {
+  font-size: 13px; color: var(--navy-2); font-weight: 500;
+}
+.di.full { grid-column: 1 / -1; }
+
+.tl-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--border);
+}
+.tl-item:last-child { border-bottom: none; }
+.tl-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.skills-wrap { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.skill-chip {
+  background: var(--surface);
+  color: var(--slate);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-size: 11.5px; font-weight: 600;
+}
+
+/* ═══════════════════════════════════════════
+   TOAST NOTIFICATIONS
+═══════════════════════════════════════════ */
+.toast-container {
+  position: fixed; bottom: 24px; right: 24px;
+  z-index: 9999;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.toast-msg {
+  background: var(--navy);
+  color: #fff;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-size: 13px; font-weight: 500;
+  display: flex; align-items: center; gap: 9px;
+  box-shadow: var(--shadow-lg);
+  animation: toastIn .25s cubic-bezier(.4,0,.2,1);
+  max-width: 320px;
+  min-width: 220px;
+}
+.toast-msg.success { border-left: 3px solid var(--success); }
+.toast-msg.error   { border-left: 3px solid var(--danger);  }
+.toast-msg.info    { border-left: 3px solid var(--primary); }
+@keyframes toastIn {
+  from { transform: translateX(40px); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+/* ═══════════════════════════════════════════
+   EMPTY STATE
+═══════════════════════════════════════════ */
+.empty-state {
+  text-align: center;
+  padding: 56px 20px;
+  color: var(--light);
+}
+.empty-state i {
+  font-size: 52px; display: block;
+  margin-bottom: 12px;
+  color: #CBD5E1;
+}
+.empty-state h6 {
+  color: var(--muted); font-size: 15px;
+  font-weight: 600; margin-bottom: 4px;
+}
+.empty-state p { font-size: 12.5px; }
+
+/* ═══════════════════════════════════════════
+   AVATAR COLOR VARIANTS
+═══════════════════════════════════════════ */
+.av-0 { background: linear-gradient(135deg, #3B82F6, #6366F1); }
+.av-1 { background: linear-gradient(135deg, #10B981, #06B6D4); }
+.av-2 { background: linear-gradient(135deg, #8B5CF6, #EC4899); }
+.av-3 { background: linear-gradient(135deg, #F59E0B, #EF4444); }
+.av-4 { background: linear-gradient(135deg, #06B6D4, #3B82F6); }
+.av-5 { background: linear-gradient(135deg, #EC4899, #8B5CF6); }
+.av-6 { background: linear-gradient(135deg, #4338CA, #3B82F6); }
+.av-7 { background: linear-gradient(135deg, #065F46, #10B981); }
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE – MOBILE
+═══════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 4px 0 24px rgba(0,0,0,.3);
+  }
+  .main { margin-left: 0; }
+  .toggle-btn { display: flex !important; }
+  .kpi-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .stats-row {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .detail-grid { grid-template-columns: 1fr; }
+  .di.full { grid-column: 1; }
+  .tcard-header { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 480px) {
+  .kpi-row { grid-template-columns: 1fr 1fr; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .kpi-card { padding: 14px 14px; }
+  .content { padding: 14px; gap: 14px; }
+}
+
+/* ═══════════════════════════════════════════
+   SIDEBAR OVERLAY (mobile)
+═══════════════════════════════════════════ */
+.sidebar-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.4);
+  z-index: 299;
+}
+@media (max-width: 768px) {
+  .sidebar.open ~ .sidebar-overlay { display: block; }
+}
+
+/* Fade-in animation for content */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.kpi-row, .stats-row, .ptabs-wrap, .tcard {
+  animation: fadeUp .3s ease both;
+}
+.stats-row { animation-delay: .05s; }
+.ptabs-wrap { animation-delay: .1s; }
+.tcard { animation-delay: .15s; }
+
+/* Page header bar */
+.page-header {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap; gap: 10px;
+  padding-bottom: 4px;
+}
+.page-header-title {
+  font-size: 20px; font-weight: 800;
+  color: var(--navy);
+  letter-spacing: -.5px;
+}
+.page-header-sub {
+  font-size: 12.5px; color: var(--muted);
+  margin-top: 1px;
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<!-- ══════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-mark">P</div>
+    <div class="sb-logo-text">Prowess<span>tics</span></div>
+  </div>
+
+  <nav class="sb-nav">
+    <span class="sb-label">Core HR</span>
+    <a class="sb-item" href="/dashboard"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+    <a class="sb-item" href="/employees"><i class="bi bi-person-lines-fill"></i> Employees <span class="sb-badge" id="sb-cnt">0</span></a>
+    <a class="sb-item active" href="/recruitment"><i class="bi bi-briefcase"></i> Recruitment</a>
+    <a class="sb-item" href="/departments"><i class="bi bi-building"></i> Departments</a>
+    <a class="sb-item" href="/attendance"><i class="bi bi-calendar-check"></i> Attendance</a>
+    <a class="sb-item" href="/salary"><i class="bi bi-cash-coin"></i> Payroll</a>
+
+    <span class="sb-label">Communication</span>
+    <a class="sb-item" href="/em"><i class="bi bi-envelope-paper"></i> Email Notifications</a>
+
+    <span class="sb-label">System</span>
+    <a class="sb-item" href="/sett"><i class="bi bi-gear"></i> Settings</a>
+   
+  </nav>
+
+  <div class="sb-footer">
+    <div class="sb-user">
+      <div class="sb-avatar">A</div>
+      <div>
+        <div class="sb-user-name">Admin User</div>
+        <div class="sb-user-role">HR Manager · Prime</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════
+     MAIN
+══════════════════════════════════════ -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button class="icon-btn toggle-btn" onclick="document.getElementById('sidebar').classList.toggle('open')" style="display:none">
+      <i class="bi bi-list" style="font-size:19px"></i>
+    </button>
+
+    <span class="topbar-title">
+      <i class="bi bi-briefcase"></i>
+      Recruitment Pipeline
+    </span>
+
+    <div class="search-wrap">
+      <i class="bi bi-search"></i>
+      <input type="text" id="searchInput" placeholder="Search candidates, position, skills…">
+    </div>
+
+    <div class="tb-right">
+      <button class="icon-btn" onclick="showToast('No new notifications.','info')">
+        <i class="bi bi-bell" style="font-size:14px"></i>
+        <div class="notif-dot"></div>
+      </button>
+      <button class="icon-btn" onclick="openAddModal()">
+        <i class="bi bi-person-plus" style="font-size:14px"></i>
+      </button>
+      <button class="icon-btn danger" onclick="showToast('Logged out successfully.','info')">
+        <i class="bi bi-box-arrow-right" style="font-size:14px"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <div>
+        <div class="page-header-title">Candidate Pipeline</div>
+        <div class="page-header-sub" id="wb-date"></div>
+      </div>
+      <button class="btn-xs btn-primary" onclick="openAddModal()">
+        <i class="bi bi-person-plus"></i> Add Candidate
+      </button>
+    </div>
+
+    <!-- KPI ROW -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon blue"><i class="bi bi-people-fill"></i></div>
+        <div>
+          <div class="kpi-num" id="kpi-total">0</div>
+          <div class="kpi-label">Total Candidates</div>
+          <div class="kpi-sub">All pipeline stages</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon green"><i class="bi bi-activity"></i></div>
+        <div>
+          <div class="kpi-num" id="kpi-active">0</div>
+          <div class="kpi-label">Active Applications</div>
+          <div class="kpi-sub">Excl. joined &amp; rejected</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon purp"><i class="bi bi-calendar-event"></i></div>
+        <div>
+          <div class="kpi-num" id="kpi-interview">0</div>
+          <div class="kpi-label">Interviews Scheduled</div>
+          <div class="kpi-sub">This week &amp; upcoming</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon amber"><i class="bi bi-envelope-check"></i></div>
+        <div>
+          <div class="kpi-num" id="kpi-offers">0</div>
+          <div class="kpi-label">Offers Pending</div>
+          <div class="kpi-sub">Awaiting response</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS GRID -->
+    <div class="stats-row" id="statsRow"><!-- generated by JS --></div>
+
+    <!-- HIDDEN ELEMENTS (for JS KPI compatibility) -->
+    <span id="wb-pipeline" style="display:none">0</span>
+    <span id="wb-today"    style="display:none">0</span>
+    <span id="wb-hired"    style="display:none">0%</span>
+
+    <!-- PIPELINE TABS -->
+    <div class="ptabs-wrap" id="pipelineTabs">
+      <button class="ptab t-all active" data-stage="all" onclick="filterStage(this)">
+        <i class="bi bi-grid-3x3-gap"></i> All <span class="cnt" id="cnt-all">0</span>
+      </button>
+      <button class="ptab t-app" data-stage="Applied" onclick="filterStage(this)">
+        <i class="bi bi-file-earmark-person"></i> Applied <span class="cnt" id="cnt-Applied">0</span>
+      </button>
+      <button class="ptab t-rev" data-stage="Under Review" onclick="filterStage(this)">
+        <i class="bi bi-eye"></i> Under Review <span class="cnt" id="cnt-Under-Review">0</span>
+      </button>
+      <button class="ptab t-shl" data-stage="Shortlisted" onclick="filterStage(this)">
+        <i class="bi bi-person-check"></i> Shortlisted <span class="cnt" id="cnt-Shortlisted">0</span>
+      </button>
+      <button class="ptab t-ass" data-stage="Assessment" onclick="filterStage(this)">
+        <i class="bi bi-clipboard-check"></i> Assessment <span class="cnt" id="cnt-Assessment">0</span>
+      </button>
+      <button class="ptab t-int" data-stage="Interview" onclick="filterStage(this)">
+        <i class="bi bi-calendar-event"></i> Interview <span class="cnt" id="cnt-Interview">0</span>
+      </button>
+      <button class="ptab t-sel" data-stage="Selected" onclick="filterStage(this)">
+        <i class="bi bi-hand-thumbs-up"></i> Selected <span class="cnt" id="cnt-Selected">0</span>
+      </button>
+      <button class="ptab t-off" data-stage="Offer Sent" onclick="filterStage(this)">
+        <i class="bi bi-envelope-check"></i> Offer Sent <span class="cnt" id="cnt-Offer-Sent">0</span>
+      </button>
+      <button class="ptab t-joi" data-stage="Joined" onclick="filterStage(this)">
+        <i class="bi bi-person-workspace"></i> Joined <span class="cnt" id="cnt-Joined">0</span>
+      </button>
+      <button class="ptab t-rej" data-stage="Rejected" onclick="filterStage(this)">
+        <i class="bi bi-x-circle"></i> Rejected <span class="cnt" id="cnt-Rejected">0</span>
+      </button>
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="tcard">
+      <div class="tcard-header">
+        <span class="tcard-title" id="tableTitle">
+          <i class="bi bi-people"></i> All Candidates
+        </span>
+        <div class="tcard-actions">
+          <button class="btn-xs btn-excel" onclick="exportCSV()">
+            <i class="bi bi-file-earmark-excel"></i> Export CSV
+          </button>
+          <button class="btn-xs btn-csv" onclick="window.print()">
+            <i class="bi bi-printer"></i> Print
+          </button>
+          <button class="btn-xs btn-primary" onclick="openAddModal()">
+            <i class="bi bi-person-plus"></i> Add Candidate
+          </button>
+        </div>
+      </div>
+
+      <div class="tpad">
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:36px">#</th>
+                <th>Candidate</th>
+                <th>Applied For</th>
+                <th>Company</th>
+                <th>Exp</th>
+                <th>Expected CTC</th>
+                <th>Source</th>
+                <th>Stage</th>
+                <th>Move To</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="candidatesTbody"></tbody>
+          </table>
+          <div class="empty-state" id="emptyState" style="display:none">
+            <i class="bi bi-people"></i>
+            <h6>No candidates in this stage</h6>
+            <p>Add a new candidate or select a different stage.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div><!-- /.main -->
+</div><!-- /.layout -->
+
+<!-- ── TOAST CONTAINER ── -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ════════════════════════════════════════
+     ADD / EDIT CANDIDATE MODAL
+════════════════════════════════════════ -->
+<div class="modal fade" id="candidateModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-person-plus me-2 text-primary"></i>
+          <span id="modalTitle">Add Candidate</span>
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Full Name *</label>
+            <input type="text" id="f-name" class="form-control" placeholder="e.g. Arjun Sharma">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email *</label>
+            <input type="email" id="f-email" class="form-control" placeholder="arjun@example.com">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Mobile *</label>
+            <input type="text" id="f-mobile" class="form-control" placeholder="+91 9XXXXXXXXX">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Applied Position *</label>
+            <input type="text" id="f-position" class="form-control" placeholder="e.g. Senior Developer">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Total Experience (Years) *</label>
+            <input type="number" id="f-exp" class="form-control" min="0" placeholder="5">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Current Company</label>
+            <input type="text" id="f-company" class="form-control" placeholder="e.g. Infosys">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Current CTC (₹)</label>
+            <input type="number" id="f-currentCtc" class="form-control" placeholder="600000">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Expected CTC (₹) *</label>
+            <input type="number" id="f-expectedCtc" class="form-control" placeholder="900000">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Notice Period (Days)</label>
+            <input type="number" id="f-notice" class="form-control" placeholder="30">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Source</label>
+            <select id="f-source" class="form-select">
+              <option value="">Select Source</option>
+              <option>LinkedIn</option><option>Naukri</option><option>Indeed</option>
+              <option>Referral</option><option>Walk-in</option><option>Campus</option><option>Other</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Skills (comma separated)</label>
+            <input type="text" id="f-skills" class="form-control" placeholder="Java, Spring Boot, React, AWS">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Highest Qualification</label>
+            <input type="text" id="f-qualification" class="form-control" placeholder="B.Tech Computer Science">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Current Stage *</label>
+            <select id="f-stage" class="form-select">
+              <option>Applied</option><option>Under Review</option><option>Shortlisted</option>
+              <option>Assessment</option><option>Interview</option><option>Selected</option>
+              <option>Offer Sent</option><option>Joined</option><option>Rejected</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Notes / Remarks</label>
+            <textarea id="f-notes" class="form-control" rows="2" placeholder="Interview notes, observations…"></textarea>
+          </div>
+
+          <!-- Interview fields -->
+          <div class="col-12" id="interviewFields" style="display:none">
+            <div class="section-box purple">
+              <div class="section-label" style="color:#6D28D9">
+                <i class="bi bi-calendar-event"></i> Interview Details
+              </div>
+              <div class="row g-2">
+                <div class="col-md-4">
+                  <label class="form-label">Date</label>
+                  <input type="date" id="f-intDate" class="form-control">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Time</label>
+                  <input type="time" id="f-intTime" class="form-control">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Mode</label>
+                  <select id="f-intMode" class="form-select">
+                    <option>Online</option><option>Offline</option><option>Phone</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Round</label>
+                  <input type="text" id="f-intRound" class="form-control" placeholder="Technical Round 1">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Panel</label>
+                  <input type="text" id="f-intPanel" class="form-control" placeholder="Ravi, Priya">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rejection fields -->
+          <div class="col-12" id="rejectionFields" style="display:none">
+            <div class="section-box red">
+              <div class="section-label" style="color:#DC2626">
+                <i class="bi bi-x-circle"></i> Rejection Details
+              </div>
+              <label class="form-label">Rejection Reason</label>
+              <select id="f-rejectReason" class="form-select">
+                <option value="">Select reason</option>
+                <option>Salary Mismatch</option><option>Skills Not Matching</option>
+                <option>Experience Too Low</option><option>Better Candidate Selected</option>
+                <option>Position Closed</option><option>Candidate Withdrew</option>
+                <option>Failed Assessment</option><option>Failed Interview</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Offer fields -->
+          <div class="col-12" id="offerFields" style="display:none">
+            <div class="section-box amber">
+              <div class="section-label" style="color:#92400E">
+                <i class="bi bi-envelope-check"></i> Offer Details
+              </div>
+              <div class="row g-2">
+                <div class="col-md-4">
+                  <label class="form-label">Offered CTC (₹)</label>
+                  <input type="number" id="f-offeredCtc" class="form-control" placeholder="850000">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Offer Date</label>
+                  <input type="date" id="f-offerDate" class="form-control">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Expected Joining Date</label>
+                  <input type="date" id="f-joiningDate" class="form-control">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary btn-save" onclick="saveCandidate()">
+          <i class="bi bi-save me-1"></i><span id="saveBtnTxt">Save Candidate</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     VIEW MODAL
+════════════════════════════════════════ -->
+<div class="modal fade" id="viewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-person-vcard me-2 text-primary"></i>Candidate Profile
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="viewBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     STAGE MOVE MODAL
+════════════════════════════════════════ -->
+<div class="modal fade" id="stageModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:400px">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-arrow-right-circle me-2 text-success"></i>Move Stage
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px;color:var(--muted)" id="stageMoveInfo"></p>
+        <label class="form-label mt-2">Select New Stage</label>
+        <select id="newStageSelect" class="form-select" onchange="toggleQuickReject()">
+          <option>Applied</option><option>Under Review</option><option>Shortlisted</option>
+          <option>Assessment</option><option>Interview</option><option>Selected</option>
+          <option>Offer Sent</option><option>Joined</option><option>Rejected</option>
+        </select>
+        <div id="quickRejectWrap" style="display:none;margin-top:14px">
+          <label class="form-label">Rejection Reason</label>
+          <select id="quickRejectReason" class="form-select">
+            <option value="">Select reason</option>
+            <option>Salary Mismatch</option><option>Skills Not Matching</option>
+            <option>Experience Too Low</option><option>Better Candidate Selected</option>
+            <option>Position Closed</option><option>Candidate Withdrew</option>
+            <option>Failed Assessment</option><option>Failed Interview</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="confirmStageMove()">
+          <i class="bi bi-arrow-right me-1"></i>Confirm Move
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     DELETE CONFIRM MODAL
+════════════════════════════════════════ -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:380px">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-trash3 me-2 text-danger"></i>Delete Candidate
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px;color:var(--slate)" id="deleteConfirmText"></p>
+        <div style="background:#FFF5F5;border:1px solid #FECACA;border-radius:10px;padding:11px 14px;font-size:12.5px;color:#991B1B;margin-top:10px">
+          <i class="bi bi-exclamation-triangle me-1"></i>This action cannot be undone.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="deleteConfirmBtn">
+          <i class="bi bi-trash3 me-1"></i>Delete
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:inline="none">
+// ════════════════════════════════════════════════════════════
+//  DATA STORE
+// ════════════════════════════════════════════════════════════
+const today=()=>new Date().toISOString().split('T')[0];
+const fmt=(n)=>n?'₹'+Number(n).toLocaleString('en-IN'):'—';
+
+let candidates=[
+  {id:1,name:"Arjun Sharma",email:"arjun.sharma@gmail.com",mobile:"9876543210",position:"Senior Java Developer",company:"Infosys",exp:5,currentCtc:650000,expectedCtc:950000,notice:30,source:"LinkedIn",skills:"Java, Spring Boot, Microservices, Kubernetes",qualification:"B.Tech CSE",stage:"Applied",notes:"Strong backend profile. Has experience with large-scale distributed systems.",intDate:"",intTime:"",intMode:"Online",intRound:"",intPanel:"",rejectReason:"",offeredCtc:"",offerDate:"",joiningDate:"",applicationDate:today(),history:[{stage:"Applied",date:today()}]},
+  {id:2,name:"Priya Nair",email:"priya.nair@outlook.com",mobile:"9876541234",position:"React Frontend Developer",company:"TCS",exp:3,currentCtc:480000,expectedCtc:720000,notice:45,source:"Naukri",skills:"React, TypeScript, Tailwind CSS, Next.js",qualification:"MCA",stage:"Shortlisted",notes:"Strong frontend skills, good portfolio.",intDate:"",intTime:"",intMode:"Offline",intRound:"Technical Round 1",intPanel:"QA Lead, Ankit",rejectReason:"",offeredCtc:"",offerDate:"",joiningDate:"",applicationDate:"2025-06-01",history:[{stage:"Applied",date:"2025-06-01"},{stage:"Under Review",date:"2025-06-03"},{stage:"Shortlisted",date:"2025-06-06"}]},
+  {id:3,name:"Rahul Menon",email:"rahul.menon@yahoo.com",mobile:"9123456789",position:"DevOps Engineer",company:"Wipro",exp:7,currentCtc:900000,expectedCtc:1300000,notice:60,source:"Referral",skills:"Docker, Kubernetes, AWS, Jenkins, Terraform",qualification:"B.Tech EEE",stage:"Interview",notes:"Technical interview scheduled. Strong AWS expertise.",intDate:"2025-06-30",intTime:"10:00",intMode:"Online",intRound:"Technical Round 1",intPanel:"Suresh Kumar, Meena Iyer",rejectReason:"",offeredCtc:"",offerDate:"",joiningDate:"",applicationDate:"2025-05-20",history:[{stage:"Applied",date:"2025-05-20"},{stage:"Shortlisted",date:"2025-05-25"},{stage:"Interview",date:"2025-06-10"}]},
+  {id:4,name:"Kavya Reddy",email:"kavya.reddy@gmail.com",mobile:"9988776655",position:"Data Analyst",company:"HCL Technologies",exp:2,currentCtc:400000,expectedCtc:600000,notice:30,source:"Campus",skills:"Python, SQL, Power BI, Tableau, Excel",qualification:"M.Sc Statistics",stage:"Assessment",notes:"Online aptitude test and SQL assessment sent.",intDate:"",intTime:"",intMode:"",intRound:"",intPanel:"",rejectReason:"",offeredCtc:"",offerDate:"",joiningDate:"",applicationDate:"2025-06-05",history:[{stage:"Applied",date:"2025-06-05"},{stage:"Shortlisted",date:"2025-06-08"},{stage:"Assessment",date:"2025-06-12"}]},
+  {id:5,name:"Vikram Singh",email:"vikram.singh@gmail.com",mobile:"9000112233",position:"Product Manager",company:"Cognizant",exp:9,currentCtc:1400000,expectedCtc:1800000,notice:90,source:"LinkedIn",skills:"Product Strategy, Agile, Jira, SQL, Data Analytics",qualification:"MBA – IIM Ahmedabad",stage:"Selected",notes:"Exceptional communication and leadership skills. CEO approved.",intDate:"2025-06-10",intTime:"14:00",intMode:"Offline",intRound:"Final Round",intPanel:"CEO, HR Head",rejectReason:"",offeredCtc:"",offerDate:"",joiningDate:"",applicationDate:"2025-05-15",history:[{stage:"Applied",date:"2025-05-15"},{stage:"Shortlisted",date:"2025-05-20"},{stage:"Interview",date:"2025-06-10"},{stage:"Selected",date:"2025-06-15"}]},
+  {id:6,name:"Sanjana Iyer",email:"sanjana.iyer@design.io",mobile:"9871234567",position:"UX Designer",company:"Freelance",exp:4,currentCtc:550000,expectedCtc:800000,notice:15,source:"Indeed",skills:"Figma, Adobe XD, User Research, Prototyping, Framer",qualification:"B.Des – NID",stage:"Offer Sent",notes:"Salary negotiated. Expecting response by Friday.",intDate:"",intTime:"",intMode:"",intRound:"",intPanel:"",rejectReason:"",offeredCtc:780000,offerDate:"2025-06-18",joiningDate:"2025-07-10",applicationDate:"2025-05-28",history:[{stage:"Applied",date:"2025-05-28"},{stage:"Shortlisted",date:"2025-06-02"},{stage:"Interview",date:"2025-06-09"},{stage:"Selected",date:"2025-06-14"},{stage:"Offer Sent",date:"2025-06-18"}]},
+  {id:7,name:"Deepak Kumar",email:"deepak.kumar@testpro.com",mobile:"9765432100",position:"QA Engineer",company:"Tech Mahindra",exp:4,currentCtc:520000,expectedCtc:750000,notice:30,source:"Naukri",skills:"Selenium, JIRA, Manual Testing, API Testing, Postman",qualification:"B.Tech IT",stage:"Rejected",notes:"Failed technical round. Could not solve automation challenges.",intDate:"",intTime:"",intMode:"Online",intRound:"Technical Round 1",intPanel:"QA Lead, Ankit",rejectReason:"Failed Interview",offeredCtc:"",offerDate:"",joiningDate:"",applicationDate:"2025-05-22",history:[{stage:"Applied",date:"2025-05-22"},{stage:"Shortlisted",date:"2025-05-27"},{stage:"Interview",date:"2025-06-05"},{stage:"Rejected",date:"2025-06-08"}]},
+  {id:8,name:"Meena Pillai",email:"meena.pillai@hrpro.in",mobile:"9123000456",position:"HR Executive",company:"Walk-in",exp:1,currentCtc:0,expectedCtc:350000,notice:0,source:"Walk-in",skills:"Recruitment, HRMS, Communication, Employee Relations",qualification:"MBA – HR",stage:"Joined",notes:"Excellent culture fit. Eagerness to learn is a strong plus.",intDate:"",intTime:"",intMode:"Offline",intRound:"HR Round",intPanel:"HR Manager",rejectReason:"",offeredCtc:340000,offerDate:"2025-06-12",joiningDate:"2025-06-22",applicationDate:"2025-05-10",history:[{stage:"Applied",date:"2025-05-10"},{stage:"Shortlisted",date:"2025-05-12"},{stage:"Interview",date:"2025-05-18"},{stage:"Selected",date:"2025-05-22"},{stage:"Offer Sent",date:"2025-05-25"},{stage:"Joined",date:"2025-06-22"}]},
+  {id:9,name:"Aditya Rao",email:"aditya.rao@cloudtech.com",mobile:"9988001122",position:"Cloud Architect",company:"Amazon India",exp:10,currentCtc:2200000,expectedCtc:2800000,notice:90,source:"LinkedIn",skills:"AWS, Azure, GCP, Terraform, Microservices, Python",qualification:"M.Tech – IIT Madras",stage:"Under Review",notes:"Ex-Amazon. Exceptional architecture background.",intDate:"",intTime:"",intMode:"",intRound:"",intPanel:"",rejectReason:"",offeredCtc:"",offerDate:"",joiningDate:"",applicationDate:today(),history:[{stage:"Applied",date:today()},{stage:"Under Review",date:today()}]},
+];
+let nextId=10;
+let editingId=null;
+let movingId=null;
+let deletingId=null;
+let currentFilter='all';
+let searchTerm='';
+
+// ════════════════════════════════════════════════════════════
+//  CONFIG
+// ════════════════════════════════════════════════════════════
+const STAGES=["Applied","Under Review","Shortlisted","Assessment","Interview","Selected","Offer Sent","Joined","Rejected"];
+const STAGE_CSS={
+  "Applied":"sb-applied","Under Review":"sb-review","Shortlisted":"sb-shortlist",
+  "Assessment":"sb-assessment","Interview":"sb-interview","Selected":"sb-selected",
+  "Offer Sent":"sb-offer","Joined":"sb-joined","Rejected":"sb-rejected"
+};
+const STAGE_ICON={
+  "Applied":"bi-file-earmark-person","Under Review":"bi-eye","Shortlisted":"bi-person-check",
+  "Assessment":"bi-clipboard-check","Interview":"bi-calendar-event","Selected":"bi-hand-thumbs-up",
+  "Offer Sent":"bi-envelope-check","Joined":"bi-person-workspace","Rejected":"bi-x-circle"
+};
+const STAGE_DOT={
+  "Applied":"#64748b","Under Review":"#0891b2","Shortlisted":"#16a34a",
+  "Assessment":"#9333ea","Interview":"#db2777","Selected":"#4338ca",
+  "Offer Sent":"#d97706","Joined":"#10b981","Rejected":"#dc2626"
+};
+const FUNNEL_COLORS=["#64748b","#0891b2","#16a34a","#9333ea","#db2777","#4338ca","#d97706","#10b981","#dc2626"];
+const AV_COLORS=["av-0","av-1","av-2","av-3","av-4","av-5","av-6","av-7"];
+
+function avColor(name){const i=(name.charCodeAt(0)+name.charCodeAt(1||0))%8;return AV_COLORS[i];}
+
+// ════════════════════════════════════════════════════════════
+//  RENDER
+// ════════════════════════════════════════════════════════════
+function render(){
+  updateKPIs();
+  updateStats();
+  updateFunnel();
+  updateTabCounts();
+  renderTable();
+  document.getElementById('sb-cnt').textContent=candidates.filter(c=>!['Rejected','Joined'].includes(c.stage)).length;
+}
+
+function updateKPIs(){
+  const total=candidates.length;
+  const active=candidates.filter(c=>!['Joined','Rejected'].includes(c.stage)).length;
+  const interviews=candidates.filter(c=>c.stage==='Interview').length;
+  const offers=candidates.filter(c=>c.stage==='Offer Sent').length;
+  const joined=candidates.filter(c=>c.stage==='Joined').length;
+  const hireRate=total>0?Math.round((joined/total)*100):0;
+  const todayAdded=candidates.filter(c=>c.applicationDate===today()).length;
+
+  document.getElementById('kpi-total').textContent=total;
+  document.getElementById('kpi-active').textContent=active;
+  document.getElementById('kpi-interview').textContent=interviews;
+  document.getElementById('kpi-offers').textContent=offers;
+  document.getElementById('wb-pipeline').textContent=active;
+  document.getElementById('wb-today').textContent=todayAdded;
+  document.getElementById('wb-hired').textContent=hireRate+'%';
+
+  const d=new Date();
+  document.getElementById('wb-date').textContent=d.toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+' · Recruitment Dashboard';
+}
+
+function updateStats(){
+  const cfg=[
+    {key:"Applied",icon:"bi-file-earmark-person",cls:"si-blue",bg:"#eff6ff",clr:"#3b82f6"},
+    {key:"Under Review",icon:"bi-eye",cls:"si-cyan",bg:"#e0f2fe",clr:"#0891b2"},
+    {key:"Shortlisted",icon:"bi-person-check",cls:"si-green",bg:"#f0fdf4",clr:"#16a34a"},
+    {key:"Assessment",icon:"bi-clipboard-check",cls:"si-purple",bg:"#faf5ff",clr:"#9333ea"},
+    {key:"Interview",icon:"bi-calendar-event",cls:"si-pink",bg:"#fdf2f8",clr:"#db2777"},
+    {key:"Selected",icon:"bi-hand-thumbs-up",cls:"si-indigo",bg:"#eef2ff",clr:"#4338ca"},
+    {key:"Offer Sent",icon:"bi-envelope-check",cls:"si-amber",bg:"#fffbeb",clr:"#d97706"},
+    {key:"Joined",icon:"bi-person-workspace",cls:"si-emerald",bg:"#ecfdf5",clr:"#10b981"},
+    {key:"Rejected",icon:"bi-x-circle",cls:"si-red",bg:"#fef2f2",clr:"#dc2626"},
+  ];
+  const row=document.getElementById('statsRow');
+  row.innerHTML=cfg.map(c=>{
+    const cnt=candidates.filter(x=>x.stage===c.key).length;
+    const pct=candidates.length>0?Math.round((cnt/candidates.length)*100):0;
+    return`<div class="scard" onclick="clickStageCard('${c.key}')">
+      <div class="scard-icon" style="background:${c.bg};color:${c.clr}"><i class="bi ${c.icon}"></i></div>
+      <div class="scard-val">${cnt}</div>
+      <div class="scard-label">${c.key}</div>
+      <div class="scard-trend" style="color:${c.clr}"><i class="bi bi-graph-up" style="font-size:10px"></i> ${pct}% of total</div>
+    </div>`;
+  }).join('');
+}
+
+function clickStageCard(stage){
+  const tab=document.querySelector(`.ptab[data-stage="${stage}"]`);
+  if(tab) filterStage(tab);
+  document.querySelector('.ptabs-wrap').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function updateFunnel(){
+  // Funnel section removed per requirements – function kept for JS compatibility
+}
+
+function updateTabCounts(){
+  document.getElementById('cnt-all').textContent=candidates.length;
+  STAGES.forEach(s=>{
+    const id='cnt-'+s.replace(/ /g,'-');
+    const el=document.getElementById(id);
+    if(el) el.textContent=candidates.filter(c=>c.stage===s).length;
+  });
+}
+
+function renderTable(){
+  const filtered=candidates.filter(c=>{
+    const matchStage=currentFilter==='all'||c.stage===currentFilter;
+    const q=searchTerm.toLowerCase();
+    const matchSearch=!q||
+      c.name.toLowerCase().includes(q)||
+      c.position.toLowerCase().includes(q)||
+      (c.company||'').toLowerCase().includes(q)||
+      (c.skills||'').toLowerCase().includes(q)||
+      c.email.toLowerCase().includes(q)||
+      c.mobile.includes(q);
+    return matchStage&&matchSearch;
+  });
+
+  const tbody=document.getElementById('candidatesTbody');
+  const empty=document.getElementById('emptyState');
+  if(filtered.length===0){tbody.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+
+  tbody.innerHTML=filtered.map((c,i)=>{
+    const badge=`<span class="sbadge ${STAGE_CSS[c.stage]}"><i class="bi ${STAGE_ICON[c.stage]}" style="font-size:10px"></i>${c.stage}</span>`;
+    const av=c.name.charAt(0).toUpperCase();
+    const avCls=avColor(c.name);
+    return`<tr>
+      <td style="color:#94a3b8;font-size:11px;font-weight:600">${i+1}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="sb-avatar ${avCls}" style="width:36px;height:36px;border-radius:10px;font-size:13px;font-weight:700;flex-shrink:0">${av}</div>
+          <div class="candidate-cell">
+            <div class="cname">${c.name}</div>
+            <div class="cinfo">${c.email}</div>
+            <div class="cinfo">${c.mobile}</div>
+          </div>
+        </div>
+      </td>
+      <td style="font-size:12.5px;color:#334155;font-weight:500">${c.position}</td>
+      <td style="font-size:12.5px;color:#64748b">${c.company||'—'}</td>
+      <td><span class="exp-tag">${c.exp}yr</span></td>
+      <td style="font-size:12.5px;color:#059669;font-weight:600">${fmt(c.expectedCtc)}</td>
+      <td style="font-size:12px;color:#64748b">${c.source||'—'}</td>
+      <td>${badge}</td>
+      <td>
+        <select class="stage-mini-sel" onchange="quickMoveStage(${c.id},this.value)">
+          ${STAGES.map(s=>`<option value="${s}"${s===c.stage?' selected':''}>${s}</option>`).join('')}
+        </select>
+      </td>
+      <td>
+        <div class="action-row">
+          <button class="a-btn a-view" title="View Profile" onclick="viewCandidate(${c.id})"><i class="bi bi-eye"></i></button>
+          <button class="a-btn a-edit" title="Edit" onclick="openEditModal(${c.id})"><i class="bi bi-pencil"></i></button>
+          <button class="a-btn a-move" title="Move Stage" onclick="openStageModal(${c.id})"><i class="bi bi-arrow-right-circle"></i></button>
+          <button class="a-btn a-del" title="Delete" onclick="openDeleteModal(${c.id})"><i class="bi bi-trash3"></i></button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════════════
+//  FILTER / SEARCH
+// ════════════════════════════════════════════════════════════
+function filterStage(btn){
+  document.querySelectorAll('.ptab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter=btn.dataset.stage;
+  const titles={
+    all:'All Candidates','Applied':'Applied – New Applications','Under Review':'Under Review',
+    'Shortlisted':'Shortlisted Candidates','Assessment':'Assessment Stage',
+    'Interview':'Interview Scheduled','Selected':'Selected Candidates',
+    'Offer Sent':'Offer Sent – Awaiting Response','Joined':'Joined Employees','Rejected':'Rejected Candidates'
+  };
+  document.getElementById('tableTitle').innerHTML=`<i class="bi bi-people"></i>${titles[currentFilter]||currentFilter}`;
+  renderTable();
+}
+
+document.getElementById('searchInput').addEventListener('input',function(){
+  searchTerm=this.value.trim();
+  renderTable();
+});
+
+// ════════════════════════════════════════════════════════════
+//  ADD / EDIT
+// ════════════════════════════════════════════════════════════
+function openAddModal(){
+  editingId=null;clearForm();
+  document.getElementById('modalTitle').textContent='Add Candidate';
+  document.getElementById('saveBtnTxt').textContent='Save Candidate';
+  new bootstrap.Modal(document.getElementById('candidateModal')).show();
+}
+
+function openEditModal(id){
+  const c=candidates.find(x=>x.id===id);if(!c)return;
+  editingId=id;
+  document.getElementById('f-name').value=c.name;
+  document.getElementById('f-email').value=c.email;
+  document.getElementById('f-mobile').value=c.mobile;
+  document.getElementById('f-position').value=c.position;
+  document.getElementById('f-exp').value=c.exp;
+  document.getElementById('f-company').value=c.company||'';
+  document.getElementById('f-currentCtc').value=c.currentCtc||'';
+  document.getElementById('f-expectedCtc').value=c.expectedCtc||'';
+  document.getElementById('f-notice').value=c.notice||'';
+  document.getElementById('f-source').value=c.source||'';
+  document.getElementById('f-skills').value=c.skills||'';
+  document.getElementById('f-qualification').value=c.qualification||'';
+  document.getElementById('f-stage').value=c.stage;
+  document.getElementById('f-notes').value=c.notes||'';
+  document.getElementById('f-intDate').value=c.intDate||'';
+  document.getElementById('f-intTime').value=c.intTime||'';
+  document.getElementById('f-intMode').value=c.intMode||'Online';
+  document.getElementById('f-intRound').value=c.intRound||'';
+  document.getElementById('f-intPanel').value=c.intPanel||'';
+  document.getElementById('f-rejectReason').value=c.rejectReason||'';
+  document.getElementById('f-offeredCtc').value=c.offeredCtc||'';
+  document.getElementById('f-offerDate').value=c.offerDate||'';
+  document.getElementById('f-joiningDate').value=c.joiningDate||'';
+  toggleStageFields(c.stage);
+  document.getElementById('modalTitle').textContent='Edit Candidate';
+  document.getElementById('saveBtnTxt').textContent='Update Candidate';
+  new bootstrap.Modal(document.getElementById('candidateModal')).show();
+}
+
+function clearForm(){
+  ['f-name','f-email','f-mobile','f-position','f-company','f-skills','f-qualification','f-notes',
+   'f-intDate','f-intTime','f-intRound','f-intPanel','f-offeredCtc','f-offerDate','f-joiningDate'].forEach(id=>document.getElementById(id).value='');
+  ['f-exp','f-currentCtc','f-expectedCtc','f-notice'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-source').value='';
+  document.getElementById('f-stage').value='Applied';
+  document.getElementById('f-intMode').value='Online';
+  document.getElementById('f-rejectReason').value='';
+  toggleStageFields('Applied');
+}
+
+document.getElementById('f-stage').addEventListener('change',function(){toggleStageFields(this.value);});
+function toggleStageFields(stage){
+  document.getElementById('interviewFields').style.display=stage==='Interview'?'block':'none';
+  document.getElementById('rejectionFields').style.display=stage==='Rejected'?'block':'none';
+  document.getElementById('offerFields').style.display=(stage==='Offer Sent'||stage==='Joined')?'block':'none';
+}
+
+function saveCandidate(){
+  const name=document.getElementById('f-name').value.trim();
+  const email=document.getElementById('f-email').value.trim();
+  const mobile=document.getElementById('f-mobile').value.trim();
+  const position=document.getElementById('f-position').value.trim();
+  const exp=document.getElementById('f-exp').value;
+  const expectedCtc=document.getElementById('f-expectedCtc').value;
+  const stage=document.getElementById('f-stage').value;
+  if(!name||!email||!mobile||!position||!exp||!expectedCtc){showToast('Please fill all required fields (*)','error');return;}
+
+  const data={
+    name,email,mobile,position,exp:parseInt(exp),
+    company:document.getElementById('f-company').value.trim(),
+    currentCtc:parseInt(document.getElementById('f-currentCtc').value)||0,
+    expectedCtc:parseInt(expectedCtc),
+    notice:parseInt(document.getElementById('f-notice').value)||0,
+    source:document.getElementById('f-source').value,
+    skills:document.getElementById('f-skills').value.trim(),
+    qualification:document.getElementById('f-qualification').value.trim(),
+    stage,
+    notes:document.getElementById('f-notes').value.trim(),
+    intDate:document.getElementById('f-intDate').value,
+    intTime:document.getElementById('f-intTime').value,
+    intMode:document.getElementById('f-intMode').value,
+    intRound:document.getElementById('f-intRound').value.trim(),
+    intPanel:document.getElementById('f-intPanel').value.trim(),
+    rejectReason:document.getElementById('f-rejectReason').value,
+    offeredCtc:parseInt(document.getElementById('f-offeredCtc').value)||'',
+    offerDate:document.getElementById('f-offerDate').value,
+    joiningDate:document.getElementById('f-joiningDate').value,
+  };
+
+  if(editingId){
+    const idx=candidates.findIndex(c=>c.id===editingId);
+    const prev=candidates[idx];
+    const hist=[...(prev.history||[])];
+    if(prev.stage!==stage) hist.push({stage,date:today()});
+    candidates[idx]={...prev,...data,id:editingId,history:hist};
+    showToast(`${name} updated successfully.`,'success');
+  }else{
+    candidates.push({...data,id:nextId++,applicationDate:today(),history:[{stage,date:today()}]});
+    showToast(`${name} added to pipeline.`,'success');
+  }
+  bootstrap.Modal.getInstance(document.getElementById('candidateModal')).hide();
+  render();
+}
+
+// ════════════════════════════════════════════════════════════
+//  QUICK MOVE (inline dropdown)
+// ════════════════════════════════════════════════════════════
+function quickMoveStage(id,newStage){
+  const idx=candidates.findIndex(c=>c.id===id);
+  if(idx<0)return;
+  const prev=candidates[idx];
+  if(prev.stage===newStage)return;
+  const hist=[...(prev.history||[])];
+  hist.push({stage:newStage,date:today()});
+  candidates[idx]={...prev,stage:newStage,history:hist};
+  showToast(`${prev.name} → ${newStage}`,'info');
+  render();
+}
+
+// ════════════════════════════════════════════════════════════
+//  STAGE MOVE MODAL
+// ════════════════════════════════════════════════════════════
+function openStageModal(id){
+  movingId=id;
+  const c=candidates.find(x=>x.id===id);
+  document.getElementById('stageMoveInfo').innerHTML=`<b>${c.name}</b> is currently in <b>${c.stage}</b>.`;
+  document.getElementById('newStageSelect').value=c.stage;
+  document.getElementById('quickRejectWrap').style.display='none';
+  document.getElementById('quickRejectReason').value='';
+  new bootstrap.Modal(document.getElementById('stageModal')).show();
+}
+
+function toggleQuickReject(){
+  document.getElementById('quickRejectWrap').style.display=
+    document.getElementById('newStageSelect').value==='Rejected'?'block':'none';
+}
+
+function confirmStageMove(){
+  const newStage=document.getElementById('newStageSelect').value;
+  const idx=candidates.findIndex(c=>c.id===movingId);
+  if(idx<0)return;
+  const c=candidates[idx];
+  if(c.stage===newStage){showToast('Already in this stage.','info');return;}
+  const hist=[...(c.history||[])];
+  hist.push({stage:newStage,date:today()});
+  candidates[idx]={...c,stage:newStage,history:hist,
+    rejectReason:newStage==='Rejected'?document.getElementById('quickRejectReason').value:c.rejectReason};
+  bootstrap.Modal.getInstance(document.getElementById('stageModal')).hide();
+  showToast(`${c.name} moved to "${newStage}".`,'success');
+  render();
+}
+
+// ════════════════════════════════════════════════════════════
+//  VIEW MODAL
+// ════════════════════════════════════════════════════════════
+function viewCandidate(id){
+  const c=candidates.find(x=>x.id===id);if(!c)return;
+  const avCls=avColor(c.name);
+  const skillsHtml=(c.skills||'').split(',').filter(Boolean).map(s=>`<span class="skill-chip">${s.trim()}</span>`).join('');
+
+  let extraHtml='';
+  if(c.stage==='Interview'&&c.intDate){
+    extraHtml=`<div class="di full"><div class="section-box purple" style="margin-top:0">
+      <div class="section-label" style="color:#6D28D9"><i class="bi bi-calendar-event me-1"></i>Interview Details</div>
+      <div style="font-size:12.5px;color:#475569;line-height:1.8">
+        <b>Date & Time:</b> ${c.intDate} at ${c.intTime||'—'}<br>
+        <b>Mode:</b> ${c.intMode||'—'} &nbsp;·&nbsp; <b>Round:</b> ${c.intRound||'—'}<br>
+        <b>Panel:</b> ${c.intPanel||'—'}
+      </div></div></div>`;
+  }
+  if(c.stage==='Rejected'&&c.rejectReason){
+    extraHtml=`<div class="di full"><div class="section-box red" style="margin-top:0">
+      <div class="section-label" style="color:#DC2626"><i class="bi bi-x-circle me-1"></i>Rejected</div>
+      <div style="font-size:12.5px;color:#991b1b">${c.rejectReason}</div></div></div>`;
+  }
+  if((c.stage==='Offer Sent'||c.stage==='Joined')&&c.offeredCtc){
+    extraHtml=`<div class="di full"><div class="section-box amber" style="margin-top:0">
+      <div class="section-label" style="color:#92400E"><i class="bi bi-envelope-check me-1"></i>Offer Details</div>
+      <div style="font-size:12.5px;color:#92400e;line-height:1.8">
+        <b>Offered CTC:</b> ${fmt(c.offeredCtc)} &nbsp;·&nbsp; <b>Offer Date:</b> ${c.offerDate||'—'}<br>
+        <b>Expected Joining:</b> ${c.joiningDate||'—'}
+      </div></div></div>`;
+  }
+
+  const tlHtml=(c.history||[]).map(h=>`
+    <div class="tl-item">
+      <div class="tl-dot" style="background:${STAGE_DOT[h.stage]||'#94a3b8'}"></div>
+      <span class="sbadge ${STAGE_CSS[h.stage]||'sb-applied'}" style="font-size:10.5px">${h.stage}</span>
+      <span style="margin-left:auto;font-size:11px;color:#94a3b8">${h.date}</span>
+    </div>`).join('');
+
+  document.getElementById('viewBody').innerHTML=`
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid #f1f5f9">
+      <div class="profile-avatar ${avCls}">${c.name.charAt(0)}</div>
+      <div style="flex:1">
+        <div style="font-size:17px;font-weight:700;color:#0f172a">${c.name}</div>
+        <div style="font-size:12.5px;color:#64748b">${c.email} · ${c.mobile}</div>
+        <div style="margin-top:5px"><span class="sbadge ${STAGE_CSS[c.stage]}">${c.stage}</span></div>
+      </div>
+      <div>
+        <button class="btn-xs btn-primary" onclick="openEditModal(${c.id});bootstrap.Modal.getInstance(document.getElementById('viewModal')).hide()"><i class="bi bi-pencil me-1"></i>Edit</button>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <div class="di"><label>Applied For</label><span>${c.position}</span></div>
+      <div class="di"><label>Current Company</label><span>${c.company||'—'}</span></div>
+      <div class="di"><label>Experience</label><span>${c.exp} year${c.exp!==1?'s':''}</span></div>
+      <div class="di"><label>Source</label><span>${c.source||'—'}</span></div>
+      <div class="di"><label>Current CTC</label><span>${fmt(c.currentCtc)}</span></div>
+      <div class="di"><label>Expected CTC</label><span>${fmt(c.expectedCtc)}</span></div>
+      <div class="di"><label>Notice Period</label><span>${c.notice||0} days</span></div>
+      <div class="di"><label>Qualification</label><span>${c.qualification||'—'}</span></div>
+      <div class="di full"><label>Skills</label><div class="skills-wrap">${skillsHtml||'<span style="color:#94a3b8;font-size:12px">No skills listed</span>'}</div></div>
+      ${c.notes?`<div class="di full"><label>Notes</label><span>${c.notes}</span></div>`:''}
+      ${extraHtml}
+    </div>
+    <div style="margin-top:18px">
+      <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px"><i class="bi bi-clock-history me-1"></i>Stage History</div>
+      <div>${tlHtml||'<span style="font-size:12px;color:#94a3b8">No history.</span>'}</div>
+    </div>`;
+  new bootstrap.Modal(document.getElementById('viewModal')).show();
+}
+
+// ════════════════════════════════════════════════════════════
+//  DELETE
+// ════════════════════════════════════════════════════════════
+function openDeleteModal(id){
+  const c=candidates.find(x=>x.id===id);if(!c)return;
+  deletingId=id;
+  document.getElementById('deleteConfirmText').innerHTML=`Are you sure you want to delete <b>${c.name}</b>'s profile from the recruitment pipeline?`;
+  document.getElementById('deleteConfirmBtn').onclick=()=>{
+    candidates=candidates.filter(x=>x.id!==deletingId);
+    bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide();
+    showToast(`${c.name} removed from pipeline.`,'error');
+    render();
+  };
+  new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+
+// ════════════════════════════════════════════════════════════
+//  EXPORT
+// ════════════════════════════════════════════════════════════
+function exportCSV(){
+  const rows=[['#','Name','Email','Mobile','Position','Company','Experience (Yr)','Current CTC','Expected CTC','Notice (Days)','Source','Skills','Qualification','Stage','Application Date']];
+  candidates.forEach((c,i)=>rows.push([i+1,c.name,c.email,c.mobile,c.position,c.company||'',c.exp,c.currentCtc||0,c.expectedCtc||0,c.notice||0,c.source||'',c.skills||'',c.qualification||'',c.stage,c.applicationDate||'']));
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`recruitment_${today()}.csv`;a.click();
+  showToast('CSV exported successfully.','success');
+}
+
+// ════════════════════════════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════════════════════════════
+function showToast(msg,type='success'){
+  const icons={success:'bi-check-circle-fill',error:'bi-x-circle-fill',info:'bi-info-circle-fill'};
+  const clrs={success:'#10b981',error:'#ef4444',info:'#2563eb'};
+  const el=document.createElement('div');
+  el.className=`toast-msg ${type}`;
+  el.innerHTML=`<i class="bi ${icons[type]||icons.success}" style="color:${clrs[type]||clrs.success};font-size:15px;flex-shrink:0"></i>${msg}`;
+  const container=document.getElementById('toastContainer');
+  container.appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(40px)';el.style.transition='all .25s';setTimeout(()=>el.remove(),250);},3000);
+}
+
+// ════════════════════════════════════════════════════════════
+//  MOBILE SIDEBAR
+// ════════════════════════════════════════════════════════════
+document.addEventListener('click',function(e){
+  const sb=document.getElementById('sidebar');
+  if(sb&&sb.classList.contains('open')&&!sb.contains(e.target)&&!e.target.closest('.toggle-btn'))
+    sb.classList.remove('open');
+});
+
+// Show toggle button on mobile
+function checkMobile(){
+  const btn=document.querySelector('.toggle-btn');
+  if(btn) btn.style.display=window.innerWidth<=768?'flex':'none';
+}
+window.addEventListener('resize',checkMobile);
+checkMobile();
+
+// ════════════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════════════
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Send Email - Prowesstics</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body { background: #f0f4ff; font-family: "DM Sans","Segoe UI",sans-serif; margin: 0; display: flex; min-height: 100vh; }
+
+        /* ── SIDEBAR ── */
+        .sidebar { width: 230px; min-height: 100vh; background: #0f172a; display: flex; flex-direction: column; position: fixed; top: 0; left: 0; z-index: 200; transition: transform .3s; }
+        .sidebar-logo { padding: 20px 18px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+        .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg,#667eea,#764ba2); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 17px; }
+        .logo-text { color: #fff; font-weight: 700; font-size: 17px; }
+        .logo-text span { color: #c4b5fd; }
+        .nav-section { padding: 12px 10px; flex: 1; overflow-y: auto; }
+        .nav-group-label { font-size: 10px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: .8px; padding: 0 10px; margin: 14px 0 5px; }
+        .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; font-size: 13px; color: #94a3b8; text-decoration: none; transition: all .15s; margin-bottom: 2px; }
+        .nav-item:hover { background: rgba(255,255,255,0.06); color: #e2e8f0; }
+        .nav-item.active { background: rgba(102,126,234,0.18); color: #c4b5fd; }
+        .nav-item.active i { color: #667eea; }
+        .sidebar-footer { padding: 14px; border-top: 1px solid rgba(255,255,255,0.07); }
+        .user-chip { display: flex; align-items: center; gap: 9px; padding: 9px 10px; background: rgba(255,255,255,0.05); border-radius: 10px; }
+        .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg,#667eea,#764ba2); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 13px; }
+        .user-name { color: #e2e8f0; font-size: 12px; font-weight: 600; }
+        .user-role { color: #64748b; font-size: 11px; }
+
+        /* ── MAIN ── */
+        .main-wrapper { margin-left: 230px; flex: 1; display: flex; flex-direction: column; }
+        .topbar { height: 60px; background: #fff; border-bottom: 1px solid #e8edf5; display: flex; align-items: center; padding: 0 24px; gap: 12px; position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 8px rgba(0,0,0,0.05); }
+        .topbar-title { font-weight: 700; font-size: 16px; color: #0f172a; }
+        .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+        .icon-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #e8edf5; background: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #64748b; transition: all .15s; text-decoration: none; }
+        .icon-btn:hover { background: #f8fafc; color: #0f172a; }
+        .icon-btn.danger { color: #ef4444; border-color: #fecaca; }
+        .icon-btn.danger:hover { background: #fee2e2; }
+        .sidebar-toggle { display: none !important; }
+
+        .content { padding: 24px; }
+
+        /* ── STATS ── */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 14px; margin-bottom: 24px; }
+        .stat-card { background: #fff; border-radius: 16px; padding: 16px 18px; border: 1px solid #e8edf5; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .stat-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+        .stat-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .si-purple { background: #f5f3ff; color: #667eea; }
+        .si-green  { background: #f0fdf4; color: #16a34a; }
+        .si-red    { background: #fef2f2; color: #dc2626; }
+        .si-indigo { background: #eef2ff; color: #4f46e5; }
+        .si-amber  { background: #fffbeb; color: #d97706; }
+        .stat-label { font-size: 11px; color: #94a3b8; font-weight: 500; margin-bottom: 2px; }
+        .stat-val { font-size: 24px; font-weight: 700; color: #0f172a; font-family: "JetBrains Mono", monospace; }
+        .stat-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+
+        /* ── TWO-COL ── */
+        .two-col { display: grid; grid-template-columns: 1fr 360px; gap: 18px; }
+
+        /* ── CARD ── */
+        .card { background: #fff; border-radius: 18px; border: 1px solid #e8edf5; box-shadow: 0 2px 12px rgba(0,0,0,0.05); overflow: hidden; margin-bottom: 18px; }
+        .card-header { padding: 14px 20px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .card-title { font-weight: 700; font-size: 14px; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+        .card-title i { color: #667eea; font-size: 16px; }
+        .card-body { padding: 16px 20px 20px; }
+
+        /* ── ALERT BANNERS ── */
+        .alert-banner { padding: 14px 18px; border-radius: 12px; font-size: 14px; font-weight: 500; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; animation: slideDown .35s ease; position: relative; }
+        .alert-banner .close-btn { margin-left: auto; cursor: pointer; opacity: .6; font-size: 16px; background: none; border: none; padding: 0; line-height: 1; }
+        .alert-banner .close-btn:hover { opacity: 1; }
+        .alert-success { background: #f0fdf4; border: 1.5px solid #86efac; color: #15803d; }
+        .alert-error   { background: #fef2f2; border: 1.5px solid #fca5a5; color: #b91c1c; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ── COMPOSE FORM ── */
+        .form-label { font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; display: block; }
+        .form-control, .form-select { border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 9px 13px; font-size: 13px; transition: all .2s; width: 100%; background: #fff; font-family: inherit; }
+        .form-control:focus, .form-select:focus { border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,.12); outline: none; }
+        textarea.form-control { resize: vertical; min-height: 140px; }
+
+        /* Type chips */
+        .type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 16px; }
+        .type-chip { padding: 8px 10px; border: 1.5px solid #e2e8f0; border-radius: 9px; background: #f8fafc; font-size: 12px; font-weight: 600; color: #475569; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all .15s; user-select: none; }
+        .type-chip:hover { border-color: #a5b4fc; background: #eef2ff; color: #4338ca; }
+        .type-chip.selected { border-color: #667eea; background: #eef2ff; color: #4338ca; }
+
+        /* Char counter */
+        .char-count { font-size: 11px; color: #a0aec0; margin-top: 4px; }
+
+        /* Auto-fill hint */
+        .auto-fill-hint { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #eef2ff; border-left: 3px solid #667eea; border-radius: 6px; font-size: 12px; color: #4338ca; margin-bottom: 14px; }
+
+        /* Quick fill button */
+        .quick-fill-btn { background: white; border: 1.5px solid #e2e8f0; padding: 5px 11px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all .2s; color: #64748b; }
+        .quick-fill-btn:hover { background: #eef2ff; border-color: #667eea; color: #4338ca; }
+
+        /* Send button */
+        .btn-send { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; border-radius: 12px; color: #fff; font-weight: 700; font-size: 14px; padding: 12px 28px; transition: all .2s; box-shadow: 0 3px 14px rgba(102,126,234,.35); width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+        .btn-send:hover { transform: translateY(-1px); box-shadow: 0 5px 20px rgba(102,126,234,.45); }
+
+        /* ── QUICK TEMPLATES ── */
+        .tpl-btn { display: flex; align-items: center; gap: 12px; padding: 11px 18px; border: none; background: none; width: 100%; text-align: left; cursor: pointer; border-bottom: 1px solid #f1f5f9; transition: background .12s; }
+        .tpl-btn:last-child { border-bottom: none; }
+        .tpl-btn:hover { background: #f8faff; }
+        .tpl-icon { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+        .tpl-label { font-size: 13px; font-weight: 600; color: #1e293b; }
+        .tpl-sub   { font-size: 11px; color: #94a3b8; }
+
+        /* ── EMAIL TYPE GRID (original style for reference) ── */
+        .email-type-full { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 7px; margin-bottom: 16px; }
+
+        /* ── TOAST ── */
+        .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; }
+        .toast-msg { background: #0f172a; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 13px; margin-top: 8px; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.2); animation: slideIn .25s ease; }
+        .toast-msg.success { border-left: 3px solid #22c55e; }
+        .toast-msg.error   { border-left: 3px solid #ef4444; }
+        @keyframes slideIn { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* required star */
+        .req { color: #ef4444; }
+
+        @media (max-width: 992px) { .two-col { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-wrapper { margin-left: 0; }
+            .sidebar-toggle { display: flex !important; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-icon"><i class="bi bi-people-fill"></i></div>
+        <div class="logo-text">Prowess<span>tics</span></div>
+    </div>
+	 <div class="nav-section">
+	        <div class="nav-group-label">Main</div>
+	        <a href="/dashboard" class="nav-item active"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+	        <a href="/employees" class="nav-item"><i class="bi bi-person-lines-fill"></i> Employees</a>
+			<a href="/recruitment" class="nav-item"><i class="bi bi-briefcase"></i> Recruitment</a>
+	        <a href="/departments" class="nav-item"><i class="bi bi-building"></i> Departments</a>
+	        <a href="/attendance" class="nav-item"><i class="bi bi-calendar-check"></i> Attendance</a>
+	        <a href="/salary" class="nav-item"><i class="bi bi-cash-coin"></i> Payroll</a>
+			<div class="nav-group-label">Communication</div>
+			 <a href="/em"   class="nav-item active"><i class="bi bi-envelope-paper"></i> Email Notifications</a>
+	        <div class="nav-group-label">System</div>
+	        <a href="/sett" class="nav-item"><i class="bi bi-gear"></i> Settings</a>
+	    </div>
+	    <div class="sidebar-footer">
+	        <div class="user-chip">
+	            <div class="user-avatar">A</div>
+	            <div>
+	                <div class="user-name" th:text="${sessionUser.name}">Admin</div>
+	                <div class="user-role">HR Manager</div>
+	            </div>
+	        </div>
+	    </div>
+	</aside>
+
+
+<!-- ══════════════ MAIN ══════════════ -->
+<div class="main-wrapper">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <button class="icon-btn sidebar-toggle"
+                onclick="document.getElementById('sidebar').classList.toggle('open')">
+            <i class="bi bi-list" style="font-size:18px"></i>
+        </button>
+        <span class="topbar-title">
+            <i class="bi bi-envelope-paper me-2" style="color:#667eea;"></i>Email Notifications
+        </span>
+        <div class="topbar-right">
+            <a href="/logout" class="icon-btn danger" title="Logout">
+                <i class="bi bi-box-arrow-right" style="font-size:15px"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="content">
+
+        <!-- ── FLASH MESSAGES ── -->
+        <div class="alert-banner alert-success" th:if="${successMsg}" id="successBanner">
+            <i class="bi bi-check-circle-fill" style="font-size:18px;flex-shrink:0;"></i>
+            <span th:text="${successMsg}">Email sent.</span>
+            <button class="close-btn" onclick="document.getElementById('successBanner').remove()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="alert-banner alert-error" th:if="${errorMsg}" id="errorBanner">
+            <i class="bi bi-exclamation-circle-fill" style="font-size:18px;flex-shrink:0;"></i>
+            <span th:text="${errorMsg}">Error occurred.</span>
+            <button class="close-btn" onclick="document.getElementById('errorBanner').remove()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <!-- ── STATS ── -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-top"><div class="stat-icon si-purple"><i class="bi bi-envelope-fill"></i></div></div>
+                <div class="stat-label">Email Types</div>
+                <div class="stat-val">14</div>
+                <div class="stat-sub">Available templates</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-top"><div class="stat-icon si-green"><i class="bi bi-envelope-check"></i></div></div>
+                <div class="stat-label">Sent (Session)</div>
+                <div class="stat-val">0</div>
+                <div class="stat-sub">This session</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-top"><div class="stat-icon si-red"><i class="bi bi-envelope-x"></i></div></div>
+                <div class="stat-label">Failed (Session)</div>
+                <div class="stat-val">0</div>
+                <div class="stat-sub">This session</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-top"><div class="stat-icon si-indigo"><i class="bi bi-lightning-charge"></i></div></div>
+                <div class="stat-label">Quick Templates</div>
+                <div class="stat-val">8</div>
+                <div class="stat-sub">Ready to apply</div>
+            </div>
+        </div>
+
+        <!-- ── TWO-COL ── -->
+        <div class="two-col">
+
+            <!-- LEFT: COMPOSE -->
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title"><i class="bi bi-pencil-square"></i> Compose &amp; Send</span>
+                        <span style="font-size:11px;color:#94a3b8;">Smart email with backend templates</span>
+                    </div>
+                    <div class="card-body">
+
+                        <form th:action="@{/send}" method="post" id="emailForm">
+
+                            <!-- RECIPIENT EMAIL -->
+                            <div class="mb-3">
+                                <label for="recipientEmail" class="form-label">Recipient Email <span class="req">*</span></label>
+                                <input type="email" id="recipientEmail" name="recipientEmail"
+                                       class="form-control"
+                                       placeholder="recipient@example.com"
+                                       th:value="${recipientEmail}" required>
+                            </div>
+
+                            <!-- EMAIL TYPE -->
+                            <div class="mb-3">
+                                <label class="form-label">Email Type <span class="req">*</span></label>
+                                <div class="type-grid" id="typeGrid">
+                                    <div th:each="type : ${emailTypes}"
+                                         th:classappend="${(emailType != null ? emailType : 'General').toLowerCase() == type.toLowerCase()} ? 'selected' : ''"
+                                         th:data-type="${type}"
+                                         class="type-chip"
+                                         onclick="selectEmailType(this)">
+                                        <i th:class="${
+                                            type.toLowerCase() == 'general'      ? 'bi bi-envelope' :
+                                            type.toLowerCase() == 'welcome'      ? 'bi bi-person-plus' :
+                                            type.toLowerCase() == 'payroll'      ? 'bi bi-receipt' :
+                                            type.toLowerCase() == 'attendance'   ? 'bi bi-clock' :
+                                            type.toLowerCase() == 'leave'        ? 'bi bi-calendar-check' :
+                                            type.toLowerCase() == 'birthday'     ? 'bi bi-balloon-heart' :
+                                            type.toLowerCase() == 'announcement' ? 'bi bi-megaphone' :
+                                            type.toLowerCase() == 'security'     ? 'bi bi-shield-lock' :
+                                            type.toLowerCase() == 'performance'  ? 'bi bi-bar-chart' :
+                                            type.toLowerCase() == 'training'     ? 'bi bi-mortarboard' :
+                                            type.toLowerCase() == 'policy'       ? 'bi bi-file-earmark-text' :
+                                            type.toLowerCase() == 'benefits'     ? 'bi bi-gift' :
+                                            type.toLowerCase() == 'survey'       ? 'bi bi-clipboard-check' :
+                                            type.toLowerCase() == 'event'        ? 'bi bi-calendar-event' : 'bi bi-grid'
+                                        }" style="color:#667eea;"></i>
+                                        <span th:text="${type}"></span>
+                                    </div>
+                                </div>
+                                <input type="hidden" id="emailType" name="emailType"
+                                       th:value="${emailType != null ? emailType : 'General'}">
+                            </div>
+
+                            <!-- HINT -->
+                            <div class="auto-fill-hint">
+                                <i class="bi bi-lightbulb-fill"></i>
+                                <span>Template changes are updated locally from model. Use Auto-fill to populate fields.</span>
+                            </div>
+
+                            <!-- SUBJECT -->
+                            <div class="mb-3">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                                    <label for="subject" class="form-label" style="margin:0;">Subject <span class="req">*</span></label>
+                                    <button type="button" class="quick-fill-btn" onclick="autoFillSubject()">
+                                        <i class="bi bi-arrow-repeat"></i> Auto-fill
+                                    </button>
+                                </div>
+                                <input type="text" id="subject" name="subject"
+                                       class="form-control"
+                                       placeholder="Subject line…"
+                                       th:value="${subject}" required>
+                            </div>
+
+                            <!-- MESSAGE -->
+                            <div class="mb-3">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                                    <label for="message" class="form-label" style="margin:0;">Message <span class="req">*</span></label>
+                                    <button type="button" class="quick-fill-btn" onclick="autoFillBody()">
+                                        <i class="bi bi-file-earmark-text"></i> Template
+                                    </button>
+                                </div>
+                                <textarea id="message" name="message"
+                                          class="form-control"
+                                          placeholder="Write your email here…"
+                                          th:text="${message}" required></textarea>
+                                <div class="char-count"><span id="charCount">0</span> / 5000 characters</div>
+                            </div>
+
+                            <button type="submit" class="btn-send" id="sendBtn">
+                                <i class="bi bi-send-fill"></i> Send Email
+                            </button>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: TEMPLATES -->
+            <div>
+
+                <!-- QUICK TEMPLATES -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title"><i class="bi bi-lightning-charge"></i> Quick Templates</span>
+                    </div>
+                    <div style="padding:4px 0 8px;">
+
+                        <button type="button" class="tpl-btn" onclick="applyTemplate('welcome')">
+                            <div class="tpl-icon si-purple"><i class="bi bi-person-plus"></i></div>
+                            <div style="flex:1;">
+                                <div class="tpl-label">Welcome Email</div>
+                                <div class="tpl-sub">Onboarding &amp; portal access</div>
+                            </div>
+                            <i class="bi bi-chevron-right" style="color:#cbd5e1;font-size:12px;"></i>
+                        </button>
+
+                        <button type="button" class="tpl-btn" onclick="applyTemplate('payroll')">
+                            <div class="tpl-icon" style="background:#f5f3ff;color:#7c3aed;"><i class="bi bi-receipt"></i></div>
+                            <div style="flex:1;">
+                                <div class="tpl-label">Payslip Notification</div>
+                                <div class="tpl-sub">Salary credited this month</div>
+                            </div>
+                            <i class="bi bi-chevron-right" style="color:#cbd5e1;font-size:12px;"></i>
+                        </button>
+
+                        <button type="button" class="tpl-btn" onclick="applyTemplate('attendance')">
+                            <div class="tpl-icon si-amber"><i class="bi bi-clock"></i></div>
+                            <div style="flex:1;">
+                                <div class="tpl-label">Attendance Alert</div>
+                                <div class="tpl-sub">Absent / late arrival notice</div>
+                            </div>
+                            <i class="bi bi-chevron-right" style="color:#cbd5e1;font-size:12px;"></i>
+                        </button>
+
+                        <button type="button" class="tpl-btn" onclick="applyTemplate('leave')">
+                            <div class="tpl-icon si-green"><i class="bi bi-calendar-check"></i></div>
+                            <div style="flex:1;">
+                                <div class="tpl-label">Leave Update</div>
+                                <div class="tpl-sub">Leave request status</div>
+                            </div>
+                            <i class="bi bi-chevron-right" style="color:#cbd5e1;font-size:12px;"></i>
+                        </button>
+
+                        <button type="button" class="tpl-btn" onclick="applyTemplate('birthday')">
+                            <div class="tpl-icon" style="background:#fff1f2;color:#e11d48;"><i class="bi bi-balloon-heart"></i></div>
+                            <div style="flex:1;">
+                                <div class="tpl-label">Birthday Wishes</div>
+                                <div class="tpl-sub">Personalised birthday greeting</div>
+                            </div>
+                            <i class="bi bi-chevron-right" style="color:#cbd5e1;font-size:12px;"></i>
+                        </button>
+
+                        <button type="button" class="tpl-btn" onclick="applyTemplate('announcement')">
+                            <div class="tpl-icon" style="background:#f0fdfa;color:#0d9488;"><i class="bi bi-megaphone"></i></div>
+                            <div style="flex:1;">
+                                <div class="tpl-label">Announcement</div>
+                                <div class="tpl-sub">Holiday, policy &amp; event notices</div>
+                            </div>
+                            <i class="bi bi-chevron-right" style="color:#cbd5e1;font-size:12px;"></i>
+                        </button>
+
+                        <button type="button" class="tpl-btn" onclick="applyTemplate('security')">
+                            <div class="tpl-icon si-red"><i class="bi bi-shield-lock"></i></div>
+                            <div style="flex:1;">
+                                <div class="tpl-label">Security Alert</div>
+                                <div class="tpl-sub">Account access notification</div>
+                            </div>
+                            <i class="bi bi-chevron-right" style="color:#cbd5e1;font-size:12px;"></i>
+                        </button>
+
+                        <button type="button" class="tpl-btn" onclick="applyTemplate('general')">
+                            <div class="tpl-icon si-indigo"><i class="bi bi-envelope"></i></div>
+                            <div style="flex:1;">
+                                <div class="tpl-label">General Message</div>
+                                <div class="tpl-sub">Custom HR communication</div>
+                            </div>
+                            <i class="bi bi-chevron-right" style="color:#cbd5e1;font-size:12px;"></i>
+                        </button>
+
+                    </div>
+                </div>
+
+                <!-- TIPS CARD -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title"><i class="bi bi-info-circle"></i> Compose Tips</span>
+                    </div>
+                    <div class="card-body" style="padding:14px 18px;">
+                        <div style="display:flex;flex-direction:column;gap:10px;">
+                            <div style="display:flex;gap:10px;align-items:flex-start;">
+                                <i class="bi bi-1-circle-fill" style="color:#667eea;font-size:14px;flex-shrink:0;margin-top:1px;"></i>
+                                <span style="font-size:12px;color:#475569;">Select an <strong>Email Type</strong> first, then use <em>Auto-fill</em> or <em>Template</em> to pre-populate fields.</span>
+                            </div>
+                            <div style="display:flex;gap:10px;align-items:flex-start;">
+                                <i class="bi bi-2-circle-fill" style="color:#667eea;font-size:14px;flex-shrink:0;margin-top:1px;"></i>
+                                <span style="font-size:12px;color:#475569;">Click any <strong>Quick Template</strong> on the right to instantly load subject &amp; body.</span>
+                            </div>
+                            <div style="display:flex;gap:10px;align-items:flex-start;">
+                                <i class="bi bi-3-circle-fill" style="color:#667eea;font-size:14px;flex-shrink:0;margin-top:1px;"></i>
+                                <span style="font-size:12px;color:#475569;">All templates use <code style="background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:11px;">{name}</code> as a placeholder — the controller substitutes the real name at send time.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /right -->
+        </div><!-- /two-col -->
+
+    </div><!-- /content -->
+</div><!-- /main-wrapper -->
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ══════════════ THYMELEAF TEMPLATE DATA ══════════════ -->
+<script th:inline="javascript">
+/*<![CDATA[*/
+const MAP_TEMPLATES = /*[[${templates}]]*/ {};
+/*]]>*/
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// ── QUICK TEMPLATE DEFINITIONS (JS fallback when MAP_TEMPLATES is empty) ──
+var JS_TEMPLATES = {
+    welcome: {
+        type: 'Welcome',
+        subject: 'Welcome to Prowesstics HR Portal!',
+        body: 'Dear {name},\n\nWelcome aboard! We are thrilled to have you as part of the Prowesstics family.\n\nYour HR portal access has been activated. You can now log in to view your attendance records, payslips, and more.\n\nIf you have any questions, please reach out to the HR team.\n\nBest regards,\nProwesstics HR Team'
+    },
+    payroll: {
+        type: 'Payroll',
+        subject: 'Your Payslip for This Month is Ready',
+        body: 'Dear {name},\n\nYour salary for this month has been processed and credited to your account.\n\nPlease log in to the HR portal to view and download your detailed payslip.\nFor any discrepancies, contact HR within 3 working days.\n\nBest regards,\nProwesstics Payroll Team'
+    },
+    attendance: {
+        type: 'Attendance',
+        subject: 'Attendance Alert — Action Required',
+        body: 'Dear {name},\n\nThis is a reminder that your attendance has not been marked for today.\n\nPlease mark your attendance or contact HR if this is an error.\nConsistent attendance is important for payroll accuracy.\n\nBest regards,\nProwesstics HR Team'
+    },
+    leave: {
+        type: 'Leave',
+        subject: 'Leave Request Update',
+        body: 'Dear {name},\n\nYour leave request has been received and is under review.\n\nStatus: Pending Approval\nYou will receive a notification once it has been processed.\n\nBest regards,\nProwesstics HR Team'
+    },
+    birthday: {
+        type: 'Birthday',
+        subject: '🎂 Happy Birthday from Prowesstics!',
+        body: 'Dear {name},\n\n🎉 Wishing you a very Happy Birthday on behalf of the entire Prowesstics team!\n\nThank you for being a valued member of our organization. Here\'s to another wonderful year ahead!\n\nWarm regards,\nProwesstics HR Team'
+    },
+    announcement: {
+        type: 'Announcement',
+        subject: '📢 Important Company Announcement',
+        body: 'Dear {name},\n\nWe have an important update to share with you.\n\n[Write your announcement here]\n\nPlease read this carefully. Contact HR if you have any questions.\n\nBest regards,\nProwesstics Management'
+    },
+    security: {
+        type: 'Security',
+        subject: 'Security Alert — Account Access Notification',
+        body: 'Dear {name},\n\nFor security purposes, we are notifying you of a recent account access event.\n\nIf this was not you, please contact HR immediately.\nAccount security is our top priority.\n\nBest regards,\nProwesstics Security Team'
+    },
+    general: {
+        type: 'General',
+        subject: 'Message from Prowesstics HR',
+        body: 'Dear {name},\n\nWrite your message here.\n\nBest regards,\nProwesstics HR Team'
+    }
+};
+
+// ── TYPE SELECTION ──
+function selectEmailType(element) {
+    document.querySelectorAll('.type-chip').forEach(function(el) { el.classList.remove('selected'); });
+    element.classList.add('selected');
+    var selectedType = element.getAttribute('data-type');
+    document.getElementById('emailType').value = selectedType;
+    autoFillSubject();
+}
+
+function autoFillSubject() {
+    var type = document.getElementById('emailType').value.toLowerCase();
+    if (MAP_TEMPLATES && MAP_TEMPLATES[type] && MAP_TEMPLATES[type].subject) {
+        document.getElementById('subject').value = MAP_TEMPLATES[type].subject;
+    } else if (JS_TEMPLATES[type]) {
+        document.getElementById('subject').value = JS_TEMPLATES[type].subject;
+    }
+    showToast('Subject auto-filled', 'success');
+}
+
+function autoFillBody() {
+    var type = document.getElementById('emailType').value.toLowerCase();
+    var bodyText = '';
+    if (MAP_TEMPLATES && MAP_TEMPLATES[type] && MAP_TEMPLATES[type].body) {
+        bodyText = MAP_TEMPLATES[type].body;
+    } else if (JS_TEMPLATES[type]) {
+        bodyText = JS_TEMPLATES[type].body;
+    }
+    if (bodyText) {
+        document.getElementById('message').value = bodyText;
+        document.getElementById('charCount').textContent = bodyText.length;
+        showToast('Template applied', 'success');
+    }
+}
+
+// ── QUICK TEMPLATES ──
+function applyTemplate(key) {
+    var t = JS_TEMPLATES[key];
+    if (!t) return;
+
+    // Override with server template if available
+    var serverKey = key.toLowerCase();
+    if (MAP_TEMPLATES && MAP_TEMPLATES[serverKey]) {
+        t = {
+            type: t.type,
+            subject: MAP_TEMPLATES[serverKey].subject || t.subject,
+            body:    MAP_TEMPLATES[serverKey].body    || t.body
+        };
+    }
+
+    document.getElementById('subject').value = t.subject;
+    document.getElementById('message').value = t.body;
+    document.getElementById('charCount').textContent = t.body.length;
+
+    // Sync type chip
+    document.querySelectorAll('.type-chip').forEach(function(c) {
+        c.classList.toggle('selected', c.getAttribute('data-type').toLowerCase() === t.type.toLowerCase());
+    });
+    document.getElementById('emailType').value = t.type;
+
+    document.getElementById('recipientEmail').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    showToast('Template applied: ' + t.type, 'success');
+}
+
+// ── CHAR COUNTER ──
+var textarea = document.getElementById('message');
+var charCount = document.getElementById('charCount');
+if (textarea) {
+    charCount.textContent = textarea.value.length;
+    textarea.addEventListener('input', function() {
+        charCount.textContent = this.value.length;
+    });
+}
+
+// ── TOAST ──
+function showToast(msg, type) {
+    type = type || 'success';
+    var icon  = (type === 'success') ? 'bi-check-circle-fill' : 'bi-x-circle-fill';
+    var color = (type === 'success') ? '#22c55e' : '#ef4444';
+    var el = document.createElement('div');
+    el.className = 'toast-msg ' + type;
+    el.innerHTML = '<i class="bi ' + icon + '" style="color:' + color + ';"></i> ' + msg;
+    document.getElementById('toastContainer').appendChild(el);
+    setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 3500);
+}
+
+// ── AUTO-DISMISS BANNERS ──
+setTimeout(function() {
+    ['successBanner', 'errorBanner'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) {
+            el.style.transition = 'opacity .5s';
+            el.style.opacity = '0';
+            setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 500);
+        }
+    });
+}, 6000);
+
+// ── MOBILE SIDEBAR CLOSE ──
+document.addEventListener('click', function(e) {
+    var sb = document.getElementById('sidebar');
+    if (sb && sb.classList.contains('open')
+            && !sb.contains(e.target)
+            && !e.target.closest('.sidebar-toggle')) {
+        sb.classList.remove('open');
+    }
+});
+</script>
+</body>
+</html>

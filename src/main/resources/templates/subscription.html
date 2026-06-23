@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HRMS Subscription Plans — Prowesstics</title>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-deep:      #080e1f;
+            --accent-1:     #3b82f6;
+            --accent-2:     #6366f1;
+            --accent-gem:   #a78bfa;
+            --accent-3:     #10b981;
+            --text-primary: #f0f4ff;
+            --text-muted:   rgba(200,210,255,0.5);
+            --danger:       #ef4444;
+            --success:      #10b981;
+            --gold:         #f59e0b;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            background-color: var(--bg-deep);
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ── Animated mesh background ── */
+        .mesh-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .mesh-bg::before {
+            content: '';
+            position: absolute;
+            width: 900px; height: 900px;
+            top: -300px; left: -200px;
+            background: radial-gradient(circle, rgba(59,130,246,0.14) 0%, transparent 65%);
+            animation: floatA 18s ease-in-out infinite alternate;
+        }
+        .mesh-bg::after {
+            content: '';
+            position: absolute;
+            width: 700px; height: 700px;
+            bottom: -200px; right: -150px;
+            background: radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 65%);
+            animation: floatB 14s ease-in-out infinite alternate;
+        }
+        .mesh-orb {
+            position: absolute;
+            width: 500px; height: 500px;
+            top: 30%; left: 55%;
+            background: radial-gradient(circle, rgba(167,139,250,0.08) 0%, transparent 65%);
+            animation: floatC 22s ease-in-out infinite alternate;
+        }
+        .mesh-orb-2 {
+            position: absolute;
+            width: 400px; height: 400px;
+            top: 60%; left: 20%;
+            background: radial-gradient(circle, rgba(16,185,129,0.07) 0%, transparent 65%);
+            animation: floatA 26s ease-in-out infinite alternate;
+        }
+        @keyframes floatA { from { transform: translate(0,0) scale(1); }   to { transform: translate(60px,80px) scale(1.1); } }
+        @keyframes floatB { from { transform: translate(0,0) scale(1); }   to { transform: translate(-50px,-60px) scale(1.08); } }
+        @keyframes floatC { from { transform: translate(0,0) scale(0.9); } to { transform: translate(-80px,40px) scale(1.15); } }
+
+        .dot-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image: radial-gradient(rgba(255,255,255,0.035) 1px, transparent 1px);
+            background-size: 32px 32px;
+            pointer-events: none;
+        }
+
+        /* ── Page layout ── */
+        .page {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 0 20px 60px;
+        }
+
+        /* ── Top nav bar ── */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0 0;
+            max-width: 1180px;
+            margin: 0 auto;
+            width: 100%;
+            animation: fadeDown 0.5s ease both;
+        }
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .brand-mark {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            text-decoration: none;
+        }
+        .brand-icon {
+            width: 44px; height: 44px;
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: white;
+            box-shadow: 0 6px 20px rgba(59,130,246,0.4);
+            flex-shrink: 0;
+        }
+        .brand-text h1 {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.2px;
+        }
+        .brand-text span {
+            font-size: 11px;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .nav-chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .live-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--accent-3);
+            box-shadow: 0 0 6px var(--accent-3);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.3; } }
+        #clockTime { font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 0.5px; }
+
+        /* ── Header section ── */
+        .header {
+            text-align: center;
+            max-width: 640px;
+            margin: 56px auto 20px;
+            animation: fadeUp 0.6s 0.1s ease both;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .header-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(59,130,246,0.1);
+            border: 1px solid rgba(59,130,246,0.22);
+            color: #60a5fa;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            padding: 5px 14px;
+            border-radius: 20px;
+            margin-bottom: 18px;
+        }
+
+        .header h2 {
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            line-height: 1.15;
+            margin-bottom: 14px;
+            color: var(--text-primary);
+        }
+        .header h2 .gradient-word {
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-gem));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 15px;
+            color: var(--text-muted);
+            line-height: 1.7;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        /* ── Toggle billing cycle ── */
+        .billing-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin: 28px 0 48px;
+            animation: fadeUp 0.6s 0.2s ease both;
+        }
+        .toggle-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            transition: color 0.2s;
+        }
+        .toggle-label.active { color: var(--text-primary); }
+        .toggle-track {
+            width: 44px; height: 24px;
+            background: rgba(59,130,246,0.25);
+            border: 1px solid rgba(59,130,246,0.4);
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .toggle-thumb {
+            width: 18px; height: 18px;
+            background: var(--accent-1);
+            border-radius: 50%;
+            position: absolute;
+            top: 2px; left: 3px;
+            transition: transform 0.25s cubic-bezier(.4,0,.2,1), background 0.2s;
+            box-shadow: 0 2px 8px rgba(59,130,246,0.5);
+        }
+        .toggle-track.yearly .toggle-thumb { transform: translateX(20px); }
+        .save-badge {
+            background: rgba(16,185,129,0.15);
+            border: 1px solid rgba(16,185,129,0.3);
+            color: #6ee7b7;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 20px;
+        }
+
+        /* ── Cards grid ── */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            max-width: 1060px;
+            margin: 0 auto;
+            width: 100%;
+            align-items: start;
+        }
+
+        /* ── Plan card ── */
+        .plan-card {
+            background: rgba(12,20,44,0.75);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            padding: 36px 32px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s cubic-bezier(.4,0,.2,1), box-shadow 0.3s ease, border-color 0.3s;
+            animation: fadeUp 0.6s ease both;
+        }
+        .plan-card:nth-child(1) { animation-delay: 0.25s; }
+        .plan-card:nth-child(2) { animation-delay: 0.35s; }
+        .plan-card:nth-child(3) { animation-delay: 0.45s; }
+
+        .plan-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .plan-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 24px 48px rgba(0,0,0,0.35);
+            border-color: rgba(255,255,255,0.14);
+        }
+
+        /* Featured / recommended card */
+        .plan-card.featured {
+            background: rgba(15,24,60,0.9);
+            border: 1.5px solid rgba(99,102,241,0.5);
+            box-shadow: 0 0 0 1px rgba(99,102,241,0.15), 0 20px 50px rgba(99,102,241,0.12);
+        }
+        .plan-card.featured:hover {
+            border-color: rgba(99,102,241,0.75);
+            box-shadow: 0 0 0 1px rgba(99,102,241,0.2), 0 28px 60px rgba(99,102,241,0.2);
+            transform: translateY(-8px);
+        }
+        .plan-card.featured::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 50%; transform: translateX(-50%);
+            width: 60%; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(99,102,241,0.8), transparent);
+        }
+
+        /* Accent glow on the card */
+        .card-glow {
+            position: absolute;
+            width: 240px; height: 240px;
+            border-radius: 50%;
+            pointer-events: none;
+            filter: blur(60px);
+            opacity: 0.12;
+            top: -60px; right: -60px;
+        }
+        .plan-card.featured .card-glow { background: var(--accent-2); opacity: 0.22; }
+        .plan-card:not(.featured):first-child .card-glow { background: var(--accent-1); }
+        .plan-card:not(.featured):last-child .card-glow { background: var(--accent-gem); }
+
+        /* Badge */
+        .plan-badge {
+            position: absolute;
+            top: 20px; right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+        }
+        .plan-badge.popular {
+            background: linear-gradient(135deg, rgba(99,102,241,0.25), rgba(59,130,246,0.25));
+            border: 1px solid rgba(99,102,241,0.4);
+            color: #a5b4fc;
+        }
+        .plan-badge.full {
+            background: rgba(167,139,250,0.12);
+            border: 1px solid rgba(167,139,250,0.25);
+            color: var(--accent-gem);
+        }
+
+        /* Plan header */
+        .plan-icon {
+            width: 48px; height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+        .plan-icon.blue   { background: rgba(59,130,246,0.14); color: var(--accent-1); }
+        .plan-icon.indigo { background: rgba(99,102,241,0.18); color: #818cf8; }
+        .plan-icon.gem    { background: rgba(167,139,250,0.14); color: var(--accent-gem); }
+
+        .plan-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            letter-spacing: -0.3px;
+        }
+        .plan-tagline {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin-bottom: 22px;
+        }
+
+        .price-row {
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+            margin-bottom: 6px;
+        }
+        .price-currency {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            opacity: 0.7;
+        }
+        .price-amount {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.04em;
+            font-family: 'DM Mono', monospace;
+            line-height: 1;
+        }
+        .price-period {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-left: 4px;
+        }
+        .yearly-price {
+            display: none;
+        }
+        .yearly-active .yearly-price { display: inline; }
+        .yearly-active .monthly-price { display: none; }
+        .price-annual-note {
+            font-size: 11.5px;
+            color: #6ee7b7;
+            margin-bottom: 24px;
+            min-height: 18px;
+            font-weight: 500;
+        }
+
+        /* Divider */
+        .card-divider {
+            height: 1px;
+            background: rgba(255,255,255,0.07);
+            margin: 4px 0 22px;
+        }
+
+        /* Features */
+        .features-label {
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            color: rgba(200,210,255,0.35);
+            margin-bottom: 14px;
+        }
+
+        .features-list {
+            list-style: none;
+            margin-bottom: 32px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .feature-row {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 9px 0;
+            font-size: 13.5px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            color: rgba(200,210,255,0.75);
+            transition: color 0.15s;
+        }
+        .feature-row:last-child { border-bottom: none; }
+        .feature-row:hover { color: var(--text-primary); }
+        .feature-row.disabled { color: rgba(200,210,255,0.28); }
+
+        .feat-icon {
+            width: 22px; height: 22px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+        .feat-icon.yes { background: rgba(16,185,129,0.12); color: var(--success); }
+        .feat-icon.no  { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.2); }
+
+        /* CTA button */
+        .btn-plan {
+            width: 100%;
+            border: none;
+            padding: 14px;
+            border-radius: 14px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s;
+            letter-spacing: 0.1px;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-plan::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .btn-plan:hover::before { opacity: 1; }
+        .btn-plan:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .btn-plan.basic {
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-primary);
+        }
+        .btn-plan.basic:hover:not(:disabled) {
+            background: rgba(255,255,255,0.11);
+            transform: translateY(-2px);
+        }
+
+        .btn-plan.featured-btn {
+            background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 100%);
+            color: white;
+            box-shadow: 0 6px 24px rgba(99,102,241,0.35);
+        }
+        .btn-plan.featured-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 32px rgba(99,102,241,0.5);
+        }
+
+        .btn-plan.prime {
+            background: linear-gradient(135deg, rgba(167,139,250,0.2) 0%, rgba(99,102,241,0.2) 100%);
+            border: 1px solid rgba(167,139,250,0.35);
+            color: var(--accent-gem);
+        }
+        .btn-plan.prime:hover:not(:disabled) {
+            background: linear-gradient(135deg, rgba(167,139,250,0.3) 0%, rgba(99,102,241,0.3) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(167,139,250,0.2);
+        }
+
+        .btn-loader {
+            display: none;
+            width: 17px; height: 17px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Trust bar ── */
+        .trust-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 24px 36px;
+            max-width: 760px;
+            margin: 52px auto 0;
+            animation: fadeUp 0.6s 0.55s ease both;
+        }
+        .trust-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+        .trust-item i {
+            font-size: 15px;
+            color: rgba(99,102,241,0.7);
+        }
+
+        /* ── Toast ── */
+        .toast-wrap {
+            position: fixed;
+            top: 20px; right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+        .toast-msg {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            pointer-events: auto;
+            animation: toastIn 0.3s cubic-bezier(.16,1,.3,1) both;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+            max-width: 300px;
+        }
+        .toast-msg.success { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+        .toast-msg.error   { background: rgba(239,68,68,0.15);  border: 1px solid rgba(239,68,68,0.3);  color: #fca5a5; }
+        .toast-msg.info    { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(16px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ── Comparison note ── */
+        .compare-note {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 13px;
+            color: var(--text-muted);
+            animation: fadeUp 0.6s 0.5s ease both;
+        }
+        .compare-note a {
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .compare-note a:hover { text-decoration: underline; }
+
+        /* ── Responsive ── */
+        @media (max-width: 900px) {
+            .cards-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 640px) {
+            .cards-grid { grid-template-columns: 1fr; max-width: 420px; }
+            .header h2 { font-size: 1.75rem; }
+            .plan-card { padding: 28px 24px; }
+            .nav-chip { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="mesh-bg">
+    <div class="mesh-orb"></div>
+    <div class="mesh-orb-2"></div>
+</div>
+<div class="dot-grid"></div>
+
+<!-- Toast -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<div class="page">
+
+    <!-- Nav -->
+    <nav class="topbar">
+        <a href="/dashboard" class="brand-mark">
+            <div class="brand-icon"><i class="bi bi-people-fill"></i></div>
+            <div class="brand-text">
+                <h1>Prowesstics</h1>
+                <span>Employee Management System</span>
+            </div>
+        </a>
+        <div class="nav-chip">
+            <div class="live-dot"></div>
+            <span id="clockTime">--:-- --</span>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="header-eyebrow">
+            <i class="bi bi-stars"></i>
+            Subscription Plans
+        </div>
+        <h2>Scale your team with the<br><span class="gradient-word">right plan</span></h2>
+        <p>Everything your HR team needs — attendance, payroll, recruitment, and more — in one powerful platform.</p>
+    </div>
+
+    <!-- Billing toggle -->
+    <div class="billing-toggle" id="billingToggle">
+        <span class="toggle-label active" id="lblMonthly">Monthly</span>
+        <div class="toggle-track" id="toggleTrack" onclick="switchBilling()">
+            <div class="toggle-thumb"></div>
+        </div>
+        <span class="toggle-label" id="lblYearly">Yearly</span>
+        <span class="save-badge">Save 20%</span>
+    </div>
+
+    <!-- Cards -->
+    <div class="cards-grid" id="cardsGrid">
+
+        <!-- Basic -->
+        <div class="plan-card">
+            <div class="card-glow"></div>
+            <div class="plan-icon blue"><i class="bi bi-lightning-fill"></i></div>
+            <div class="plan-name">Basic</div>
+            <div class="plan-tagline">For small teams getting started</div>
+            <div class="price-row">
+                <span class="price-currency">₹</span>
+                <span class="price-amount">
+                    <span class="monthly-price">499</span>
+                    <span class="yearly-price">399</span>
+                </span>
+                <span class="price-period">/ month</span>
+            </div>
+            <div class="price-annual-note" id="basic-note"></div>
+            <div class="card-divider"></div>
+            <div class="features-label">What's included</div>
+            <ul class="features-list">
+                <li class="feature-row"><span class="feat-icon yes"><i class="bi bi-check2"></i></span> Dashboard & Analytics</li>
+                <li class="feature-row"><span class="feat-icon yes"><i class="bi bi-check2"></i></span> Employee Management</li>
+                <li class="feature-row"><span class="feat-icon yes"><i class="bi bi-check2"></i></span> Attendance Tracking</li>
+                <li class="feature-row disabled"><span class="feat-icon no"><i class="bi bi-x"></i></span> Email Notifications</li>
+                <li class="feature-row disabled"><span class="feat-icon no"><i class="bi bi-x"></i></span> Recruitment Module</li>
+                <li class="feature-row disabled"><span class="feat-icon no"><i class="bi bi-x"></i></span> Payroll Processing</li>
+            </ul>
+            <button class="btn-plan basic" onclick="payNow(this, 499, 399, 'BASIC')">
+                <i class="bi bi-arrow-right-circle"></i>
+                <span class="btn-label">Get started</span>
+                <div class="btn-loader"></div>
+            </button>
+        </div>
+
+        <!-- Digital (Featured) -->
+        <div class="plan-card featured">
+            <div class="card-glow"></div>
+            <div class="plan-badge popular"><i class="bi bi-award-fill"></i> Most Popular</div>
+            <div class="plan-icon indigo"><i class="bi bi-rocket-fill"></i></div>
+            <div class="plan-name">Digital</div>
+            <div class="plan-tagline">For growing teams that need more</div>
+            <div class="price-row">
+                <span class="price-currency">₹</span>
+                <span class="price-amount">
+                    <span class="monthly-price">999</span>
+                    <span class="yearly-price">799</span>
+                </span>
+                <span class="price-period">/ month</span>
+            </div>
+            <div class="price-annual-note" id="digital-note"></div>
+            <div class="card-divider"></div>
+            <div class="features-label">What's included</div>
+            <ul class="features-list">
+                <li class="feature-row"><span class="feat-icon yes"><i class="bi bi-check2"></i></span> Dashboard & Analytics</li>
+                <li class="feature-row"><span class="feat-icon yes"><i class="bi bi-check2"></i></span> Employee Management</li>
+                <li class="feature-row"><span class="feat-icon yes"><i class="bi bi-check2"></i></span> Attendance Tracking</li>
+                <li class="feature-row"><span class="feat-icon yes"><i class="bi bi-check2"></i></span> Email Notifications</li>
+                <li class="feature-row"><span class="feat-icon yes"><i class="bi bi-check2"></i></span> Recruitment Module</li>
+                <li class="feature-row disabled"><span class="feat-icon no"><i class="bi bi-x"></i></span> Payroll Processing</li>
+            </ul>
+            <button class="btn-plan featured-btn" onclick="payNow(this, 999, 799, 'DIGITAL')">
+                <i class="bi bi-arrow-right-circle-fill"></i>
+                <span class="btn-label">Get started</span>
+                <div class="btn-loader"></div>
+            </button>
+        </div>
+
+        <!-- Prime -->
+        <div class="plan-card">
+            <div class="card-glow"></div>
+            <div class="plan-badge full"><i class="bi bi-gem"></i> Full Suite</div>
+            <div class="plan-icon gem"><i class="bi bi-shield-fill-check"></i></div>
+            <div class="plan-name">Prime</div>
+            <div class="plan-tagline">Complete HR for scaling enterprises</div>
+            <div class="price-row">
+                <span class="price-currency">₹</span>
+                <span class="price-amount">
+                    <span class="monthly-price">1499</span>
+                    <span class="yearly-price">1199</span>
+                </span>
+                <span class="price-period">/ month</span>
+            </div>
+            <div class="price-annual-note" id="prime-note"></div>
+            <div class="card-divider"></div>
+            <div class="features-label">What's included</div>
+            <ul class="features-list">
+                <li class="feature-row"><span class="feat-icon yes"><i class="bi bi-check2"></i></span> Dashboard & Analytics</li>
+                <li class="feature-row"><span class="feat-icon yes"><i class="bi bi-check2"></i></span> Employee Management</li>
+                <li class="feature-row"><span class="feat-icon yes"><i class="bi bi-check2"></i></span> Attendance Tracking</li>
+                <li class="feature-row"><span class="feat-icon yes"><i class="bi bi-check2"></i></span> Email Notifications</li>
+                <li class="feature-row"><span class="feat-icon yes"><i class="bi bi-check2"></i></span> Recruitment Module</li>
+                <li class="feature-row"><span class="feat-icon yes"><i class="bi bi-check2"></i></span> Payroll Processing</li>
+            </ul>
+            <button class="btn-plan prime" onclick="payNow(this, 1499, 1199, 'PRIME')">
+                <i class="bi bi-arrow-right-circle"></i>
+                <span class="btn-label">Get started</span>
+                <div class="btn-loader"></div>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Compare note -->
+    <div class="compare-note">
+        All plans include a <strong style="color:var(--text-primary)">7-day free trial</strong>. No credit card required. &nbsp;·&nbsp; <a href="#">Compare all features</a>
+    </div>
+
+    <!-- Trust bar -->
+    <div class="trust-bar">
+        <div class="trust-item"><i class="bi bi-shield-lock-fill"></i> SSL encrypted payments</div>
+        <div class="trust-item"><i class="bi bi-arrow-counterclockwise"></i> Cancel anytime</div>
+        <div class="trust-item"><i class="bi bi-headset"></i> 24/7 priority support</div>
+        <div class="trust-item"><i class="bi bi-patch-check-fill"></i> SOC 2 compliant</div>
+    </div>
+
+</div>
+
+<script th:inline="javascript">
+const keyId = /*[[${keyId}]]*/ '';
+
+// ── Live Clock ────────────────────────────────────────────────────
+function updateClock() {
+    document.getElementById('clockTime').textContent =
+        new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// ── Toast ─────────────────────────────────────────────────────────
+function toast(msg, type) {
+    const wrap = document.getElementById('toastWrap');
+    const t = document.createElement('div');
+    t.className = 'toast-msg ' + type;
+    const icons = { success: 'check-circle-fill', error: 'exclamation-circle-fill', info: 'info-circle-fill' };
+    t.innerHTML = `<i class="bi bi-${icons[type] || 'info-circle-fill'}"></i> ${msg}`;
+    wrap.appendChild(t);
+    setTimeout(() => t.remove(), 3800);
+}
+
+// ── Billing Toggle ────────────────────────────────────────────────
+let isYearly = false;
+const yearlyNotes = {
+    'basic-note':   'Billed annually — save ₹1,200/yr',
+    'digital-note': 'Billed annually — save ₹2,400/yr',
+    'prime-note':   'Billed annually — save ₹3,600/yr',
+};
+
+function switchBilling() {
+    isYearly = !isYearly;
+    const track = document.getElementById('toggleTrack');
+    const grid  = document.getElementById('cardsGrid');
+    track.classList.toggle('yearly', isYearly);
+    grid.classList.toggle('yearly-active', isYearly);
+    document.getElementById('lblMonthly').classList.toggle('active', !isYearly);
+    document.getElementById('lblYearly').classList.toggle('active', isYearly);
+    ['basic-note', 'digital-note', 'prime-note'].forEach(id => {
+        document.getElementById(id).textContent = isYearly ? yearlyNotes[id] : '';
+    });
+}
+
+// ── Pay Now ───────────────────────────────────────────────────────
+function payNow(btn, monthlyAmount, yearlyAmount, plan) {
+    const amount = isYearly ? yearlyAmount : monthlyAmount;
+    const label  = btn.querySelector('.btn-label');
+    const loader = btn.querySelector('.btn-loader');
+    const icon   = btn.querySelector('i');
+
+    const originalLabel = label.textContent;
+    btn.disabled = true;
+    label.style.display = 'none';
+    if (icon) icon.style.display = 'none';
+    loader.style.display = 'block';
+
+    toast('Creating your order…', 'info');
+
+    fetch('/create-order?amount=' + amount, { method: 'POST' })
+        .then(r => { if (!r.ok) throw new Error('Network error'); return r.json(); })
+        .then(order => {
+            loader.style.display = 'none';
+            label.style.display = '';
+            if (icon) icon.style.display = '';
+
+            const options = {
+                key: keyId,
+                amount: order.amount,
+                currency: order.currency,
+                order_id: order.id,
+                name: 'Prowesstics HRMS',
+                description: plan + ' Plan' + (isYearly ? ' (Annual)' : ' (Monthly)'),
+                handler: function(response) {
+                    btn.disabled = true;
+                    label.textContent = 'Activating…';
+
+                    const formData = new URLSearchParams();
+                    formData.append('razorpay_payment_id', response.razorpay_payment_id);
+                    formData.append('razorpay_order_id', response.razorpay_order_id);
+                    formData.append('plan', plan);
+
+                    fetch('/payment-success', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: formData
+                    })
+                    .then(res => res.text())
+                    .then(() => {
+                        toast(plan + ' Plan activated successfully!', 'success');
+                        setTimeout(() => { window.location.href = '/dashboard'; }, 1200);
+                    })
+                    .catch(() => { toast('Verification failed. Contact support.', 'error'); restore(); });
+                },
+                modal: {
+                    ondismiss: function() { restore(); }
+                }
+            };
+
+            const rzp = new Razorpay(options);
+            rzp.open();
+
+            function restore() {
+                btn.disabled = false;
+                label.textContent = originalLabel;
+                label.style.display = '';
+                if (icon) icon.style.display = '';
+                loader.style.display = 'none';
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            toast('Failed to create order. Check your connection.', 'error');
+            btn.disabled = false;
+            label.textContent = originalLabel;
+            label.style.display = '';
+            if (icon) icon.style.display = '';
+            loader.style.display = 'none';
+        });
+}
+</script>
+
+</body>
+</html>

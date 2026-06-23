@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>HR Dashboard - Prowesstics</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body { background: #f0f4ff; font-family: "Segoe UI", sans-serif; margin: 0; display: flex; min-height: 100vh; }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            width: 230px; min-height: 100vh; background: #0f172a;
+            display: flex; flex-direction: column; position: fixed;
+            top: 0; left: 0; z-index: 200; transition: transform .3s;
+        }
+        .sidebar-logo {
+            padding: 20px 18px; display: flex; align-items: center; gap: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+        .logo-icon {
+            width: 36px; height: 36px; background: linear-gradient(135deg,#3b82f6,#6366f1);
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 17px;
+        }
+        .logo-text { color: #fff; font-weight: 700; font-size: 17px; }
+        .logo-text span { color: #93c5fd; }
+        .nav-section { padding: 12px 10px; flex: 1; overflow-y: auto; }
+        .nav-group-label {
+            font-size: 10px; font-weight: 600; color: #475569;
+            text-transform: uppercase; letter-spacing: .8px;
+            padding: 0 10px; margin: 14px 0 5px;
+        }
+        .nav-item {
+            display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+            border-radius: 10px; font-size: 13px; color: #94a3b8;
+            text-decoration: none; transition: all .15s; margin-bottom: 2px;
+        }
+        .nav-item:hover { background: rgba(255,255,255,0.06); color: #e2e8f0; }
+        .nav-item.active { background: rgba(59,130,246,0.15); color: #93c5fd; }
+        .nav-item.active i { color: #3b82f6; }
+        .sidebar-footer { padding: 14px; border-top: 1px solid rgba(255,255,255,0.07); }
+        .user-chip { display: flex; align-items: center; gap: 9px; padding: 9px 10px; background: rgba(255,255,255,0.05); border-radius: 10px; }
+        .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg,#3b82f6,#6366f1); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 13px; }
+        .user-name { color: #e2e8f0; font-size: 12px; font-weight: 600; }
+        .user-role { color: #64748b; font-size: 11px; }
+
+        /* ── MAIN ── */
+        .main-wrapper { margin-left: 230px; flex: 1; display: flex; flex-direction: column; }
+        .topbar {
+            height: 60px; background: #fff; border-bottom: 1px solid #e8edf5;
+            display: flex; align-items: center; padding: 0 24px; gap: 12px;
+            position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 8px rgba(0,0,0,0.05);
+        }
+        .topbar-title { font-weight: 700; font-size: 16px; color: #0f172a; flex-shrink: 0; }
+
+        /* ── ENHANCED SEARCH ── */
+        .search-wrap { flex: 1; max-width: 420px; position: relative; margin-left: 8px; }
+        .search-wrap i.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 15px; pointer-events: none; }
+        .search-wrap input {
+            width: 100%; padding: 9px 40px 9px 38px;
+            border: 1.5px solid #e2e8f0; border-radius: 10px;
+            background: #f8fafc; font-size: 13px; color: #1e293b; outline: none;
+            transition: all .2s;
+        }
+        .search-wrap input:focus { border-color: #3b82f6; background: #fff; box-shadow: 0 0 0 3px rgba(59,130,246,.1); }
+        .search-clear {
+            position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; color: #94a3b8; cursor: pointer;
+            font-size: 16px; padding: 0; display: none; line-height: 1;
+        }
+        .search-clear:hover { color: #475569; }
+        .search-suggestions {
+            position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+            background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.10); z-index: 999;
+            display: none; overflow: hidden; max-height: 220px; overflow-y: auto;
+        }
+        .suggestion-item {
+            padding: 9px 14px; font-size: 13px; cursor: pointer;
+            display: flex; align-items: center; gap: 8px; color: #1e293b;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .suggestion-item:last-child { border-bottom: none; }
+        .suggestion-item:hover { background: #f0f6ff; color: #1d4ed8; }
+        .suggestion-item i { color: #94a3b8; font-size: 13px; }
+        .suggestion-item mark { background: #fef9c3; color: #92400e; border-radius: 2px; padding: 0 2px; }
+
+        .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+        .icon-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #e8edf5; background: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #64748b; position: relative; transition: all .15s; text-decoration: none; }
+        .icon-btn:hover { background: #f8fafc; color: #0f172a; }
+        .icon-btn.danger { color: #ef4444; border-color: #fecaca; }
+        .icon-btn.danger:hover { background: #fee2e2; }
+        .notif-dot { width: 7px; height: 7px; background: #ef4444; border-radius: 50%; position: absolute; top: 7px; right: 7px; border: 1.5px solid #fff; }
+
+        .content { padding: 24px; }
+
+        /* ── STATS ── */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 14px; margin-bottom: 24px; }
+        .stat-card { background: #fff; border-radius: 16px; padding: 16px 18px; border: 1px solid #e8edf5; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: transform .2s; }
+        .stat-card:hover { transform: translateY(-2px); }
+        .stat-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+        .stat-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .si-blue   { background: #eff6ff; color: #3b82f6; }
+        .si-green  { background: #f0fdf4; color: #16a34a; }
+        .si-purple { background: #faf5ff; color: #9333ea; }
+        .si-amber  { background: #fffbeb; color: #d97706; }
+        .si-red    { background: #fef2f2; color: #dc2626; }
+        .stat-trend { font-size: 11px; color: #16a34a; font-weight: 600; }
+        .stat-label { font-size: 11px; color: #94a3b8; font-weight: 500; margin-bottom: 2px; }
+        .stat-val { font-size: 24px; font-weight: 700; color: #0f172a; }
+
+        /* ── TABLE CARD ── */
+        .table-card { background: #fff; border-radius: 18px; border: 1px solid #e8edf5; box-shadow: 0 2px 12px rgba(0,0,0,0.05); overflow: hidden; }
+        .table-card-header { padding: 14px 20px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+        .table-header-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .table-title { font-weight: 700; font-size: 14px; color: #0f172a; }
+        .btn-add { background: linear-gradient(135deg,#3b82f6,#6366f1); border: none; border-radius: 10px; color: #fff; font-weight: 600; font-size: 13px; padding: 8px 16px; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all .2s; box-shadow: 0 3px 10px rgba(59,130,246,.3); }
+        .btn-add:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(59,130,246,.4); }
+        .btn-dl { padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; border: none; cursor: pointer; transition: all .2s; }
+        .btn-dl:hover { transform: translateY(-1px); }
+        .btn-dl.excel { background: #dcfce7; color: #16a34a; }
+        .btn-dl.pdf   { background: #fee2e2; color: #dc2626; }
+        .btn-dl.word  { background: #dbeafe; color: #1d4ed8; }
+        .table-body-pad { padding: 16px 20px 20px; }
+
+        table { width: 100%; border-collapse: collapse; }
+        thead th { background: #f8fafc; color: #475569; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; padding: 11px 14px; border-bottom: 1.5px solid #e2e8f0; text-align: left; white-space: nowrap; }
+        tbody td { font-size: 13px; color: #1e293b; padding: 11px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr { transition: background .15s; }
+        tbody tr:hover td { background: #f8faff; }
+
+        .emp-cell { display: flex; align-items: center; gap: 10px; }
+        .emp-avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 12px; flex-shrink: 0; }
+        .salary-text { color: #16a34a; font-weight: 600; font-size: 13px; }
+
+        /* ── STATUS TOGGLE ── */
+        .status-toggle-wrap { display: flex; align-items: center; gap: 7px; }
+        .toggle-switch { position: relative; width: 36px; height: 20px; cursor: pointer; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+        .toggle-slider {
+            position: absolute; inset: 0; border-radius: 20px;
+            background: #e2e8f0; transition: background .2s;
+        }
+        .toggle-slider::before {
+            content: ''; position: absolute;
+            width: 14px; height: 14px; border-radius: 50%;
+            background: #fff; left: 3px; top: 3px;
+            transition: transform .2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,.2);
+        }
+        .toggle-switch input:checked + .toggle-slider { background: #22c55e; }
+        .toggle-switch input:checked + .toggle-slider::before { transform: translateX(16px); }
+        .status-label { font-size: 11px; font-weight: 600; }
+        .status-label.active-lbl  { color: #16a34a; }
+        .status-label.inactive-lbl { color: #94a3b8; }
+
+        /* ── ACTION BUTTONS ── */
+        .action-group { display: flex; align-items: center; gap: 5px; }
+        .act-btn {
+            width: 30px; height: 30px; border-radius: 8px;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 14px; cursor: pointer; border: none;
+            transition: all .15s; flex-shrink: 0;
+        }
+        .act-btn.edit  { background: #fef9c3; color: #92400e; border: 1px solid #fde68a; }
+        .act-btn.edit:hover  { background: #fde68a; color: #78350f; }
+        .act-btn.del   { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        .act-btn.del:hover   { background: #fecaca; color: #7f1d1d; }
+
+        /* ── PAGINATION ── */
+        .pagination-row { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; flex-wrap: wrap; gap: 10px; }
+        .page-info { font-size: 12px; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 5px 12px; }
+        .pagination { display: flex; align-items: center; gap: 3px; margin: 0; padding: 0; list-style: none; }
+        .pagination .page-link { width: 32px; height: 32px; border-radius: 8px; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #475569; text-decoration: none; transition: all .15s; }
+        .pagination .page-link:hover { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+        .pagination .page-item.active .page-link { background: linear-gradient(135deg,#3b82f6,#6366f1); border-color: #3b82f6; color: #fff; box-shadow: 0 3px 8px rgba(59,130,246,.3); }
+        .pagination .page-item.disabled .page-link { color: #cbd5e1; pointer-events: none; }
+
+        /* ── EMPTY STATE ── */
+        .empty-state { text-align: center; padding: 50px 20px; color: #94a3b8; }
+        .empty-state i { font-size: 52px; display: block; margin-bottom: 10px; color: #cbd5e1; }
+        .empty-state h6 { color: #64748b; font-size: 15px; margin-bottom: 4px; }
+        .empty-state p { font-size: 13px; }
+
+        /* ── MODALS ── */
+        .modal-content { border-radius: 18px; border: 1px solid #e8edf5; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
+        .modal-header { border-bottom: 1px solid #f1f5f9; padding: 18px 22px; }
+        .modal-footer { border-top: 1px solid #f1f5f9; padding: 14px 22px; }
+        .modal-title { font-weight: 700; font-size: 15px; }
+        .form-label { font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+        .form-control, .form-select { border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 9px 13px; font-size: 13px; transition: all .2s; }
+        .form-control:focus, .form-select:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.1); }
+        .btn-save { background: linear-gradient(135deg,#3b82f6,#6366f1); border: none; border-radius: 10px; color: #fff; font-weight: 600; padding: 9px 22px; transition: all .2s; box-shadow: 0 3px 10px rgba(59,130,246,.3); }
+        .btn-save:hover { transform: translateY(-1px); color: #fff; box-shadow: 0 5px 14px rgba(59,130,246,.4); }
+
+        /* ── TOAST ── */
+        .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; }
+        .toast-msg { background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 13px; margin-top: 8px; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.2); animation: slideIn .25s ease; }
+        .toast-msg.success { border-left: 3px solid #22c55e; }
+        .toast-msg.warning { border-left: 3px solid #f59e0b; }
+        @keyframes slideIn { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* ── MOBILE ── */
+        .sidebar-toggle { display: none; }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-wrapper { margin-left: 0; }
+            .sidebar-toggle { display: flex; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .table-responsive { overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-icon"><i class="bi bi-people-fill"></i></div>
+        <div class="logo-text">Prowess<span>tics</span></div>
+    </div>
+    <div class="nav-section">
+        <div class="nav-group-label">Main</div>
+        <a href="/dashboard" class="nav-item active"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+        <a href="/employees" class="nav-item"><i class="bi bi-person-lines-fill"></i> Employees</a>
+		<a href="/recruitment" class="nav-item"><i class="bi bi-briefcase"></i> Recruitment</a>
+        <a href="/departments" class="nav-item"><i class="bi bi-building"></i> Departments</a>
+        <a href="/attendance" class="nav-item"><i class="bi bi-calendar-check"></i> Attendance</a>
+        <a href="/salary" class="nav-item"><i class="bi bi-cash-coin"></i> Payroll</a>
+		<div class="nav-group-label">Communication</div>
+		 <a href="/em" class="nav-item "><i class="bi bi-envelope-paper"></i> Email Notifications</a>
+        <div class="nav-group-label">System</div>
+        <a href="/sett" class="nav-item"><i class="bi bi-gear"></i> Settings</a>
+    </div>
+    <div class="sidebar-footer">
+        <div class="user-chip">
+            <div class="user-avatar">A</div>
+            <div>
+                <div class="user-name" th:text="${sessionUser.name}">Admin</div>
+                <div class="user-role">HR Manager</div>
+            </div>
+        </div>
+    </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<div class="main-wrapper">
+    <div class="topbar">
+        <button class="icon-btn sidebar-toggle"
+                onclick="document.getElementById('sidebar').classList.toggle('open')"
+                aria-label="Toggle menu">
+            <i class="bi bi-list" style="font-size:18px"></i>
+        </button>
+        <span class="topbar-title">Employee Dashboard</span>
+
+        <form class="search-wrap" id="searchForm">
+            <i class="bi bi-search search-icon"></i>
+            <input type="text" name="keyword" id="searchInput"
+                   th:value="${keyword}"
+                   placeholder="Search name, email, department, designation..."
+                   autocomplete="off">
+            <button type="button" class="search-clear" id="searchClear" aria-label="Clear search">
+                <i class="bi bi-x-circle-fill"></i>
+            </button>
+        </form>
+
+        <div class="topbar-right">
+            <button class="icon-btn" aria-label="Notifications">
+                <i class="bi bi-bell" style="font-size:15px"></i>
+                <div class="notif-dot"></div>
+            </button>
+            <button class="icon-btn" aria-label="Help">
+                <i class="bi bi-question-circle" style="font-size:15px"></i>
+            </button>
+            <a href="/login" class="icon-btn danger" aria-label="Logout">
+                <i class="bi bi-box-arrow-right" style="font-size:15px"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="content">
+
+        <!-- STATS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-top"><div class="stat-icon si-blue"><i class="bi bi-people"></i></div><span class="stat-trend">↑ 3%</span></div>
+                <div class="stat-label">Total employees</div>
+                <div class="stat-val" th:text="${totalItems}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-top"><div class="stat-icon si-green"><i class="bi bi-person-check"></i></div><span class="stat-trend" style="color:#16a34a">Active</span></div>
+                <div class="stat-label">Active employees</div>
+                <div class="stat-val" id="activeCount" th:text="${activeCount}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon si-red"><i class="bi bi-person-x"></i></div>
+                    <span class="stat-trend" style="color:#dc2626">Inactive</span>
+                </div>
+                <div class="stat-label">Inactive employees</div>
+                <div class="stat-val" id="inactiveCount" th:text="${inactiveCount}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-top"><div class="stat-icon si-purple"><i class="bi bi-building"></i></div></div>
+                <div class="stat-label">Departments</div>
+                <div class="stat-val" th:text="${deptCount}">—</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-top"><div class="stat-icon si-amber"><i class="bi bi-layers"></i></div></div>
+                <div class="stat-label">Total pages</div>
+                <div class="stat-val" th:text="${totalPages}">1</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-top"><div class="stat-icon si-red"><i class="bi bi-bookmark-check"></i></div></div>
+                <div class="stat-label">Current page</div>
+                <div class="stat-val" th:text="${currentPage + 1}">1</div>
+            </div>
+        </div>
+
+        <!-- TABLE CARD -->
+        <div class="table-card">
+            <div class="table-card-header">
+                <div class="table-header-left">
+                    <i class="bi bi-table" style="color:#3b82f6;font-size:17px"></i>
+                    <span class="table-title">Employee Records</span>
+                    <span th:if="${keyword != null and !#strings.isEmpty(keyword)}"
+                          style="font-size:12px;color:#3b82f6;background:#eff6ff;padding:2px 10px;border-radius:10px;border:1px solid #bfdbfe;">
+                        &ldquo;<span th:text="${keyword}"></span>&rdquo;
+                        &nbsp;<a th:href="@{/students}" style="color:#94a3b8;text-decoration:none;font-size:11px;">✕ clear</a>
+                    </span>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <button class="btn-add" data-bs-toggle="modal" data-bs-target="#addModal">
+                        <i class="bi bi-person-plus"></i> Add Employee
+                    </button>
+                    <a href="/download/excel" class="btn-dl excel"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+                    <a href="/download/pdf"   class="btn-dl pdf">  <i class="bi bi-file-earmark-pdf"></i>   PDF</a>
+                    <a href="/download/word"  class="btn-dl word"> <i class="bi bi-file-earmark-word"></i>  Word</a>
+                </div>
+            </div>
+
+            <div class="table-body-pad">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th><i class="bi bi-envelope" style="margin-right:4px"></i>Email</th>
+                                <th><i class="bi bi-building" style="margin-right:4px"></i>Department</th>
+                                <th><i class="bi bi-briefcase" style="margin-right:4px"></i>Designation</th>
+                                <th><i class="bi bi-telephone" style="margin-right:4px"></i>Phone</th>
+                                <th><i class="bi bi-currency-rupee" style="margin-right:4px"></i>Salary</th>
+                                <th><i class="bi bi-geo-alt" style="margin-right:4px"></i>Address</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeeTableBody">
+                            <tr th:each="s : ${students}" th:id="'row-' + ${s.id}">
+                                <td>
+                                    <div class="emp-cell">
+                                        <div class="emp-avatar"
+                                             th:style="${s.id % 4 == 0} ? 'background:linear-gradient(135deg,#3b82f6,#6366f1)'
+                                                      : (${s.id % 4 == 1} ? 'background:linear-gradient(135deg,#9333ea,#ec4899)'
+                                                      : (${s.id % 4 == 2} ? 'background:linear-gradient(135deg,#16a34a,#15803d)'
+                                                      : 'background:linear-gradient(135deg,#d97706,#f59e0b)'))">
+                                            <span th:text="${#strings.toUpperCase(#strings.substring(s.name,0,1))}">A</span>
+                                        </div>
+                                        <span th:text="${s.name}"></span>
+                                    </div>
+                                </td>
+                                <td style="color:#64748b;font-size:12px;" th:text="${s.email}"></td>
+                                <td style="color:#64748b;font-size:12px;" th:text="${s.department}"></td>
+                                <td>
+                                    <span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#475569;">
+                                        <i class="bi bi-briefcase" style="font-size:11px;color:#94a3b8;"></i>
+                                        <span th:text="${s.designation}"></span>
+                                    </span>
+                                </td>
+                                <td style="font-size:12px;color:#64748b;" th:text="${s.phone}"></td>
+                                <td style="color:#64748b;font-size:12px;"
+                                    th:text="'₹' + ${#numbers.formatInteger(s.salary, 1, 'COMMA')}">
+                                </td>
+                                <td style="color:#64748b;font-size:12px;" th:text="${s.address}"></td>
+
+                                <!-- STATUS TOGGLE -->
+                                <td>
+                                    <div class="status-toggle-wrap">
+                                        <label class="toggle-switch"
+                                               th:title="${s.active} ? 'Click to deactivate' : 'Click to activate'">
+                                            <input type="checkbox"
+                                                   th:checked="${s.active}"
+                                                   th:data-id="${s.id}"
+                                                   th:data-name="${s.name}"
+                                                   onchange="toggleStatus(this)">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                        <span th:class="${s.active} ? 'status-label active-lbl' : 'status-label inactive-lbl'"
+                                              th:text="${s.active} ? 'Active' : 'Inactive'"
+                                              th:id="'status-lbl-' + ${s.id}">Active</span>
+                                    </div>
+                                </td>
+
+                                <!-- ACTIONS -->
+                                <td>
+                                    <div class="action-group">
+                                        <button class="act-btn edit"
+                                                th:data-id="${s.id}"
+                                                onclick="openEditModal(this)"
+                                                title="Edit employee">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button class="act-btn del"
+                                                th:data-id="${s.id}"
+                                                th:data-name="${s.name}"
+                                                onclick="confirmDelete(this)"
+                                                title="Delete employee">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- EMPTY STATE -->
+                    <div class="empty-state" th:if="${#lists.isEmpty(students)}">
+                        <i class="bi bi-person-x"></i>
+                        <h6>No employee found</h6>
+                        <p th:if="${keyword != null and !#strings.isEmpty(keyword)}">
+                            No results for &ldquo;<span th:text="${keyword}"></span>&rdquo;. Try a different term.
+                        </p>
+                        <p th:unless="${keyword != null and !#strings.isEmpty(keyword)}">
+                            No employees yet. Click &ldquo;Add Employee&rdquo; to get started.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- PAGINATION -->
+                <div class="pagination-row" th:unless="${#lists.isEmpty(students)}">
+                    <div class="page-info">
+                        Page <strong th:text="${currentPage + 1}">1</strong>
+                        of <strong th:text="${totalPages}">1</strong>
+                        &nbsp;&bull;&nbsp;
+                        <strong th:text="${totalItems}">0</strong> records
+                        <span th:if="${keyword != null and !#strings.isEmpty(keyword)}">(filtered)</span>
+                    </div>
+                    <ul class="pagination">
+                        <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                            <a class="page-link" th:href="@{/students(page=${currentPage - 1}, keyword=${keyword})}">
+                                <i class="bi bi-chevron-left" style="font-size:11px;"></i>
+                            </a>
+                        </li>
+                        <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                            <li class="page-item"
+                                th:classappend="${i == currentPage} ? 'active'"
+                                th:if="${totalPages <= 7 or i == 0 or i == totalPages - 1
+                                         or (i >= currentPage - 2 and i <= currentPage + 2)}">
+                                <a class="page-link"
+                                   th:href="@{/students(page=${i}, keyword=${keyword})}"
+                                   th:text="${i + 1}">1</a>
+                            </li>
+                        </th:block>
+                        <li class="page-item" th:classappend="${currentPage + 1 == totalPages} ? 'disabled'">
+                            <a class="page-link" th:href="@{/students(page=${currentPage + 1}, keyword=${keyword})}">
+                                <i class="bi bi-chevron-right" style="font-size:11px;"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── TOAST CONTAINER ── -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ADD EMPLOYEE MODAL -->
+<div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addModalLabel">
+                    <i class="bi bi-person-plus me-2 text-primary"></i>Add New Employee
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/save" method="post">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" name="name" class="form-control" placeholder="e.g. Ravi Kumar" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email Address *</label>
+                            <input type="email" name="email" class="form-control" placeholder="ravi@company.com" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Department</label>
+                            <input type="text" name="department" class="form-control" placeholder="e.g. Engineering">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Designation</label>
+                            <input type="text" name="designation" class="form-control" placeholder="e.g. Senior Developer">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number</label>
+                            <input type="text" name="phone" class="form-control" placeholder="+91 9XXXXXXXXX">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Salary (₹)</label>
+                            <input type="number" name="salary" class="form-control" placeholder="600000">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Address / City</label>
+                            <input type="text" name="address" class="form-control" placeholder="Chennai, Tamil Nadu">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-save">
+                        <i class="bi bi-save me-1"></i> Save Employee
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- EDIT EMPLOYEE MODAL -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="border-color:#fde68a;">
+                <h5 class="modal-title" id="editModalLabel">
+                    <i class="bi bi-pencil-square me-2" style="color:#d97706;"></i>
+                    Edit Employee — <span id="editModalName" style="color:#d97706;"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/update" method="post" id="editForm">
+                <input type="hidden" name="id" id="editId">
+                <div class="modal-body">
+                    <div id="editLoadingSpinner" style="text-align:center;padding:30px;">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p style="font-size:13px;color:#94a3b8;margin-top:10px;">Loading employee data...</p>
+                    </div>
+                    <div id="editFormFields" style="display:none;">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Full Name *</label>
+                                <input type="text" name="name" id="editName" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email Address *</label>
+                                <input type="email" name="email" id="editEmail" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Department</label>
+                                <input type="text" name="department" id="editDept" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Designation</label>
+                                <input type="text" name="designation" id="editDesg" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Phone Number</label>
+                                <input type="text" name="phone" id="editPhone" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Salary (₹)</label>
+                                <input type="number" name="salary" id="editSalary" class="form-control">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Address / City</label>
+                                <input type="text" name="address" id="editAddress" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-save" id="editSaveBtn" disabled>
+                        <i class="bi bi-save me-1"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- DELETE CONFIRMATION MODAL -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:400px;">
+        <div class="modal-content">
+            <div class="modal-header" style="border-color:#fee2e2;">
+                <h5 class="modal-title" id="deleteModalLabel" style="color:#dc2626;">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Confirm Delete
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:14px;color:#475569;line-height:1.6;">
+                    Are you sure you want to remove
+                    <strong id="deleteEmployeeName">this employee</strong>?
+                    This action <strong style="color:#dc2626;">cannot be undone</strong>.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <a id="confirmDeleteBtn" href="#" class="btn"
+                   style="background:#dc2626;color:#fff;border-radius:10px;font-weight:600;padding:8px 20px;">
+                    <i class="bi bi-trash me-1"></i> Delete
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.documentElement.setAttribute('data-theme', localStorage.getItem('prowesstics-theme') || 'light');
+
+function showToast(message, type = 'success') {
+    const icon = type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill';
+    const color = type === 'success' ? '#22c55e' : '#f59e0b';
+    const el = document.createElement('div');
+    el.className = 'toast-msg ' + type;
+    el.innerHTML = `<i class="bi ${icon}" style="color:${color}"></i> ${message}`;
+    document.getElementById('toastContainer').appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+}
+
+function toggleStatus(checkbox) {
+    const id   = checkbox.getAttribute('data-id');
+    const name = checkbox.getAttribute('data-name');
+    fetch('/toggle-status/' + id, { method: 'POST' })
+        .then(r => r.json())
+        .then(data => {
+            const lbl = document.getElementById('status-lbl-' + id);
+            let activeCountEl   = document.getElementById('activeCount');
+            let inactiveCountEl = document.getElementById('inactiveCount');
+            let activeCount   = parseInt(activeCountEl.innerText);
+            let inactiveCount = parseInt(inactiveCountEl.innerText);
+            if (data.active) {
+                lbl.textContent = 'Active';
+                lbl.className = 'status-label active-lbl';
+                activeCount++; inactiveCount--;
+                showToast(name + ' is now Active', 'success');
+            } else {
+                lbl.textContent = 'Inactive';
+                lbl.className = 'status-label inactive-lbl';
+                inactiveCount++; activeCount--;
+                showToast(name + ' set to Inactive', 'warning');
+            }
+            activeCountEl.innerText   = activeCount;
+            inactiveCountEl.innerText = inactiveCount;
+        })
+        .catch(() => {
+            checkbox.checked = !checkbox.checked;
+            showToast('Failed to update status', 'warning');
+        });
+}
+
+function openEditModal(btn) {
+    const id = btn.getAttribute('data-id');
+    document.getElementById('editLoadingSpinner').style.display = 'block';
+    document.getElementById('editFormFields').style.display     = 'none';
+    document.getElementById('editSaveBtn').disabled             = true;
+    document.getElementById('editModalName').textContent        = '';
+    new bootstrap.Modal(document.getElementById('editModal')).show();
+    fetch('/employee/' + id)
+        .then(r => r.json())
+        .then(e => {
+            document.getElementById('editId').value      = e.id;
+            document.getElementById('editName').value    = e.name    || '';
+            document.getElementById('editEmail').value   = e.email   || '';
+            document.getElementById('editDept').value    = e.department  || '';
+            document.getElementById('editDesg').value    = e.designation || '';
+            document.getElementById('editPhone').value   = e.phone   || '';
+            document.getElementById('editSalary').value  = e.salary  || '';
+            document.getElementById('editAddress').value = e.address || '';
+            document.getElementById('editModalName').textContent = e.name;
+            document.getElementById('editLoadingSpinner').style.display = 'none';
+            document.getElementById('editFormFields').style.display     = 'block';
+            document.getElementById('editSaveBtn').disabled             = false;
+        })
+        .catch(() => {
+            showToast('Could not load employee data.', 'warning');
+            bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+        });
+}
+
+function confirmDelete(btn) {
+    const id   = btn.getAttribute('data-id');
+    const name = btn.getAttribute('data-name');
+    document.getElementById('deleteEmployeeName').textContent = name;
+    document.getElementById('confirmDeleteBtn').href = '/delete/' + id;
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+
+/* ── SEARCH ── */
+const searchInput       = document.getElementById('searchInput');
+const searchClear       = document.getElementById('searchClear');
+const searchForm        = document.getElementById('searchForm');
+
+searchClear.addEventListener('click', () => {
+    searchInput.value = '';
+    searchClear.style.display = 'none';
+    window.location.href = '/dashboard';
+});
+
+if (searchInput.value.trim()) searchClear.style.display = 'block';
+searchInput.addEventListener('input', function() {
+    searchClear.style.display = this.value ? 'block' : 'none';
+});
+
+let timer;
+searchInput.addEventListener("input", function () {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+        window.location.href = "/students?page=0&keyword=" + encodeURIComponent(this.value.trim());
+    }, 1700);
+});
+searchInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+        e.preventDefault();
+        clearTimeout(timer);
+        window.location.href = "/students?page=0&keyword=" + encodeURIComponent(this.value.trim());
+    }
+});
+
+/* ── MOBILE SIDEBAR ── */
+document.addEventListener('click', function (e) {
+    const sidebar = document.getElementById('sidebar');
+    if (sidebar.classList.contains('open') &&
+        !sidebar.contains(e.target) &&
+        !e.target.closest('.sidebar-toggle')) {
+        sidebar.classList.remove('open');
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Employees - Prowesstics</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <script>(function(){var t=localStorage.getItem('prowesstics-theme')||'light';document.documentElement.setAttribute('data-theme',t);})();</script>
+    <style>
+        * { box-sizing: border-box; }
+        :root {
+            --bg:#f0f4ff; --surface:#ffffff; --surface2:#f8fafc;
+            --border:#e8edf5; --border2:#e2e8f0;
+            --text1:#0f172a; --text2:#475569; --text3:#94a3b8;
+            --sidebar-bg:#0f172a; --input-bg:#f8fafc;
+        }
+        [data-theme="dark"] {
+            --bg:#0d1117; --surface:#161b22; --surface2:#21262d;
+            --border:#30363d; --border2:#30363d;
+            --text1:#e6edf3; --text2:#8b949e; --text3:#484f58;
+            --sidebar-bg:#010409; --input-bg:#0d1117;
+        }
+        body { background:var(--bg); font-family:"Segoe UI",sans-serif; margin:0; display:flex; min-height:100vh; color:var(--text1); transition:background .3s,color .3s; }
+
+        /* ── SIDEBAR ── */
+        .sidebar { width:230px; min-height:100vh; background:var(--sidebar-bg); display:flex; flex-direction:column; position:fixed; top:0; left:0; z-index:200; transition:transform .3s,background .3s; }
+        .sidebar-logo { padding:20px 18px; display:flex; align-items:center; gap:10px; border-bottom:1px solid rgba(255,255,255,.07); }
+        .logo-icon { width:36px; height:36px; background:linear-gradient(135deg,#3b82f6,#6366f1); border-radius:10px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:17px; }
+        .logo-text { color:#fff; font-weight:700; font-size:17px; }
+        .logo-text span { color:#93c5fd; }
+        .nav-section { padding:12px 10px; flex:1; overflow-y:auto; }
+        .nav-group-label { font-size:10px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:.8px; padding:0 10px; margin:14px 0 5px; }
+        .nav-item { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:10px; font-size:13px; color:#94a3b8; text-decoration:none; transition:all .15s; margin-bottom:2px; }
+        .nav-item:hover { background:rgba(255,255,255,.06); color:#e2e8f0; }
+        .nav-item.active { background:rgba(59,130,246,.15); color:#93c5fd; }
+        .nav-item.active i { color:#3b82f6; }
+        .sidebar-footer { padding:14px; border-top:1px solid rgba(255,255,255,.07); }
+        .user-chip { display:flex; align-items:center; gap:9px; padding:9px 10px; background:rgba(255,255,255,.05); border-radius:10px; }
+        .user-avatar { width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,#3b82f6,#6366f1); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:13px; overflow:hidden; }
+        .user-avatar img { width:100%; height:100%; object-fit:cover; }
+        .user-name { color:#e2e8f0; font-size:12px; font-weight:600; }
+        .user-role { color:#64748b; font-size:11px; }
+
+        /* ── MAIN ── */
+        .main-wrapper { margin-left:230px; flex:1; display:flex; flex-direction:column; }
+        .topbar { height:60px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 24px; gap:12px; position:sticky; top:0; z-index:100; box-shadow:0 1px 8px rgba(0,0,0,.05); transition:background .3s,border-color .3s; }
+        .topbar-title { font-weight:700; font-size:16px; color:var(--text1); flex-shrink:0; }
+        .topbar-right { margin-left:auto; display:flex; align-items:center; gap:8px; }
+        .icon-btn { width:36px; height:36px; border-radius:10px; border:1px solid var(--border); background:none; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text2); transition:all .15s; text-decoration:none; }
+        .icon-btn:hover { background:var(--surface2); color:var(--text1); }
+        .icon-btn.danger { color:#ef4444; border-color:#fecaca; }
+        .icon-btn.danger:hover { background:#fee2e2; }
+        .sidebar-toggle { display:none; }
+
+        /* ── SEARCH BAR ── */
+        .search-section { background:var(--surface); border-bottom:1px solid var(--border); padding:12px 24px; display:flex; align-items:center; gap:12px; transition:background .3s; }
+        .search-inner { flex:1; max-width:500px; position:relative; }
+        .search-inner i.si { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:15px; pointer-events:none; }
+        .search-inner input { width:100%; padding:10px 40px 10px 38px; border:1.5px solid var(--border2); border-radius:10px; background:var(--input-bg); font-size:13px; color:var(--text1); outline:none; transition:all .2s; }
+        .search-inner input:focus { border-color:#3b82f6; background:var(--surface); box-shadow:0 0 0 3px rgba(59,130,246,.1); }
+        .search-clear-btn { position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; color:#94a3b8; cursor:pointer; font-size:15px; padding:0; display:none; }
+        .search-clear-btn:hover { color:var(--text2); }
+        .search-meta { font-size:12px; color:var(--text2); display:flex; align-items:center; gap:6px; }
+        .search-meta strong { color:var(--text1); }
+
+        /* ── CONTENT ── */
+        .content { padding:24px; }
+
+        /* ── PAGE HEADER ── */
+        .page-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:14px; }
+        .page-header-left h1 { font-size:20px; font-weight:700; color:var(--text1); margin:0 0 3px; }
+        .page-header-left p { font-size:13px; color:var(--text2); margin:0; }
+        .header-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+        .btn-dl { padding:8px 14px; border-radius:8px; font-size:12px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:5px; border:none; cursor:pointer; transition:all .2s; }
+        .btn-dl:hover { transform:translateY(-1px); }
+        .btn-dl.excel { background:#dcfce7; color:#16a34a; }
+        .btn-dl.pdf   { background:#fee2e2; color:#dc2626; }
+        .btn-dl.word  { background:#dbeafe; color:#1d4ed8; }
+
+        /* ── SUMMARY STRIP ── */
+        .summary-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:20px; }
+        .summary-card { background:var(--surface); border-radius:14px; padding:16px 18px; border:1px solid var(--border); box-shadow:0 2px 8px rgba(0,0,0,.04); display:flex; align-items:center; gap:12px; transition:transform .2s,background .3s,border-color .3s; }
+        .summary-card:hover { transform:translateY(-2px); }
+        .sc-icon { width:42px; height:42px; border-radius:12px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:18px; }
+        .sc-blue   { background:#eff6ff; color:#3b82f6; }
+        .sc-green  { background:#f0fdf4; color:#16a34a; }
+        .sc-red    { background:#fef2f2; color:#dc2626; }
+        .sc-label  { font-size:11px; color:var(--text3); font-weight:500; margin-bottom:2px; }
+        .sc-val    { font-size:22px; font-weight:700; color:var(--text1); line-height:1; }
+
+        /* ── FILTER BAR ── */
+        .filter-bar { display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+        .filter-btn { padding:6px 14px; border-radius:20px; font-size:12px; font-weight:600; border:1.5px solid var(--border2); background:var(--surface); color:var(--text2); cursor:pointer; transition:all .15s; display:inline-flex; align-items:center; gap:5px; }
+        .filter-btn:hover { border-color:#3b82f6; color:#1d4ed8; }
+        .filter-btn.active { background:#eff6ff; border-color:#93c5fd; color:#1d4ed8; }
+        .filter-count { background:var(--border2); color:var(--text2); border-radius:10px; padding:1px 7px; font-size:10px; font-weight:700; }
+        .filter-btn.active .filter-count { background:#bfdbfe; color:#1d4ed8; }
+        .filter-sep { width:1px; height:22px; background:var(--border2); }
+        .sort-select { border:1.5px solid var(--border2); border-radius:8px; background:var(--surface); font-size:12px; font-weight:500; color:var(--text2); padding:5px 10px; cursor:pointer; outline:none; transition:all .15s; }
+        .sort-select:focus { border-color:#3b82f6; }
+
+        /* ── TABLE CARD ── */
+        .table-card { background:var(--surface); border-radius:18px; border:1px solid var(--border); box-shadow:0 2px 12px rgba(0,0,0,.05); overflow:hidden; transition:background .3s,border-color .3s; }
+        .table-card-header { padding:14px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+        .table-title { font-weight:700; font-size:14px; color:var(--text1); }
+        .record-pill { background:var(--surface2); color:var(--text2); border-radius:20px; padding:2px 10px; font-size:11px; font-weight:600; border:1px solid var(--border2); }
+        .table-body-pad { padding:0 0 4px; }
+        .table-scroll-wrap { overflow-x:auto; }
+        .table-scroll-wrap::-webkit-scrollbar { height:5px; }
+        .table-scroll-wrap::-webkit-scrollbar-thumb { background:var(--border2); border-radius:99px; }
+
+        table { width:100%; border-collapse:collapse; }
+        thead th { background:var(--surface2); color:var(--text2); font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.5px; padding:12px 16px; border-bottom:1.5px solid var(--border2); text-align:left; white-space:nowrap; cursor:pointer; user-select:none; transition:background .3s; }
+        thead th:hover { color:var(--text1); }
+        thead th .sort-arrow { margin-left:4px; opacity:.4; font-size:10px; }
+        thead th.sorted .sort-arrow { opacity:1; color:#3b82f6; }
+        tbody td { font-size:13px; color:var(--text1); padding:13px 16px; border-bottom:1px solid var(--border); vertical-align:middle; transition:background .12s; }
+        tbody tr:last-child td { border-bottom:none; }
+        tbody tr:hover td { background:var(--surface2); }
+
+        .emp-cell { display:flex; align-items:center; gap:11px; }
+        .emp-avatar { width:36px; height:36px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:13px; box-shadow:0 2px 6px rgba(0,0,0,.12); }
+        .emp-name { font-weight:600; font-size:13px; color:var(--text1); }
+        .plain-cell { display:flex; align-items:center; gap:5px; font-size:13px; color:var(--text2); }
+        .plain-cell i { color:var(--border2); font-size:12px; flex-shrink:0; }
+        .email-link { color:#3b82f6; font-size:12px; text-decoration:none; transition:.15s; }
+        .email-link:hover { text-decoration:underline; }
+        .pin-icon { color:#f87171 !important; font-size:11px !important; }
+
+        /* ── PAGINATION ── */
+        .pagination-row { display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-top:1px solid var(--border); flex-wrap:wrap; gap:10px; }
+        .page-info { font-size:12px; color:var(--text2); background:var(--surface2); border:1px solid var(--border2); border-radius:8px; padding:5px 12px; }
+        .pagination { display:flex; align-items:center; gap:3px; margin:0; padding:0; list-style:none; }
+        .pagination .page-link { width:32px; height:32px; border-radius:8px; border:1px solid var(--border2); display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--text2); text-decoration:none; transition:all .15s; }
+        .pagination .page-link:hover { background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8; }
+        .pagination .page-item.active .page-link { background:linear-gradient(135deg,#3b82f6,#6366f1); border-color:#3b82f6; color:#fff; }
+        .pagination .page-item.disabled .page-link { color:#cbd5e1; pointer-events:none; }
+
+        .empty-state { text-align:center; padding:60px 20px; color:var(--text3); }
+        .empty-state i { font-size:52px; display:block; margin-bottom:12px; color:var(--border2); }
+        .empty-state h6 { color:var(--text2); font-size:15px; margin-bottom:6px; }
+
+        mark.hl { background:#fef08a; color:#78350f; border-radius:2px; padding:0 1px; }
+        .av-0 { background:linear-gradient(135deg,#3b82f6,#6366f1); }
+        .av-1 { background:linear-gradient(135deg,#9333ea,#ec4899); }
+        .av-2 { background:linear-gradient(135deg,#16a34a,#15803d); }
+        .av-3 { background:linear-gradient(135deg,#d97706,#f59e0b); }
+        .av-4 { background:linear-gradient(135deg,#0891b2,#0e7490); }
+        .av-5 { background:linear-gradient(135deg,#dc2626,#e11d48); }
+
+        @media (max-width:768px) {
+            .sidebar { transform:translateX(-100%); }
+            .sidebar.open { transform:translateX(0); }
+            .main-wrapper { margin-left:0; }
+            .sidebar-toggle { display:flex; }
+            .summary-strip { grid-template-columns:repeat(3,1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-icon"><i class="bi bi-people-fill"></i></div>
+        <div class="logo-text">Prowess<span>tics</span></div>
+    </div>
+    <div class="nav-section">
+        <div class="nav-group-label">Main</div>
+        <a href="/dashboard"   class="nav-item"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+        <a href="/employees"   class="nav-item active"><i class="bi bi-person-lines-fill"></i> Employees</a>
+		<a href="/recruitment" class="nav-item"><i class="bi bi-briefcase"></i> Recruitment</a>
+        <a href="/departments" class="nav-item"><i class="bi bi-building"></i> Departments</a>
+        <a href="/attendance"  class="nav-item"><i class="bi bi-calendar-check"></i> Attendance</a>
+        <a href="/salary"      class="nav-item"><i class="bi bi-cash-coin"></i> Payroll</a>
+		<div class="nav-group-label">Communication</div>
+				 <a href="/em" class="nav-item "><i class="bi bi-envelope-paper"></i> Email Notifications</a>
+		        <div class="nav-group-label">System</div>
+        <div class="nav-group-label">System</div>
+        <a href="/sett" class="nav-item"><i class="bi bi-gear"></i> Settings</a>
+    </div>
+    <div class="sidebar-footer">
+        <div class="user-chip">
+            <div class="user-avatar">
+                <img th:if="${sessionUser.photoBase64 != null}" th:src="${sessionUser.photoBase64}" alt="">
+                <span th:if="${sessionUser.photoBase64 == null}"
+                      th:text="${#strings.toUpperCase(#strings.substring(sessionUser.name,0,1))}">A</span>
+            </div>
+            <div>
+                <div class="user-name" th:text="${sessionUser.name}">Admin</div>
+                <div class="user-role">HR Manager</div>
+            </div>
+        </div>
+    </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<div class="main-wrapper">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <button class="icon-btn sidebar-toggle"
+                onclick="document.getElementById('sidebar').classList.toggle('open')"
+                aria-label="Toggle menu">
+            <i class="bi bi-list" style="font-size:18px"></i>
+        </button>
+        <span class="topbar-title">Employees</span>
+        <div class="topbar-right">
+            <button class="icon-btn" aria-label="Notifications">
+                <i class="bi bi-bell" style="font-size:15px"></i>
+            </button>
+            <a href="/logout" class="icon-btn danger" aria-label="Logout">
+                <i class="bi bi-box-arrow-right" style="font-size:15px"></i>
+            </a>
+        </div>
+    </div>
+
+    <!--
+        ════════════════════════════════════════════════════════
+        SEARCH BAR
+        Server-side: GET /employees?keyword=...&page=0
+        The controller calls searchEmployees(keyword, pageable)
+        against the entire DB table — not just the current page.
+        ════════════════════════════════════════════════════════
+    -->
+    <form method="get" action="/employees" id="searchForm">
+        <div class="search-section">
+            <div class="search-inner">
+                <i class="bi bi-search si"></i>
+                <input type="text"
+                       name="keyword"
+                       id="searchInput"
+                       th:value="${keyword}"
+                       placeholder="Search name, email, department, designation… (all records)"
+                       autocomplete="off"
+                       oninput="onSearchType(this)">
+                <!-- hidden page reset so every new search starts at page 0 -->
+                <input type="hidden" name="page" value="0">
+                <button type="button" class="search-clear-btn" id="searchClearBtn"
+                        onclick="clearSearch()" title="Clear search">
+                    <i class="bi bi-x-circle-fill"></i>
+                </button>
+            </div>
+            <button type="submit"
+                    style="padding:9px 18px;border-radius:9px;font-size:13px;font-weight:600;border:none;cursor:pointer;background:linear-gradient(135deg,#3b82f6,#6366f1);color:#fff;display:inline-flex;align-items:center;gap:6px;">
+                <i class="bi bi-search"></i> Search
+            </button>
+            <div class="search-meta">
+                <span th:if="${keyword != null and !#strings.isEmpty(keyword)}">
+                    <i class="bi bi-filter-circle-fill" style="color:#3b82f6;"></i>
+                    <strong th:text="${totalItems}">0</strong> result(s) for
+                    "<em th:text="${keyword}"></em>"
+                    &nbsp;<a href="/employees" style="color:#94a3b8;text-decoration:none;font-size:11px;">✕ clear</a>
+                </span>
+                <span th:unless="${keyword != null and !#strings.isEmpty(keyword)}">
+                    <strong th:text="${totalItems}">0</strong> employees total
+                </span>
+            </div>
+        </div>
+    </form>
+
+    <div class="content">
+
+        <!-- PAGE HEADER -->
+        <div class="page-header">
+            <div class="page-header-left">
+                <h1>
+                    <i class="bi bi-people me-2" style="color:#3b82f6;font-size:18px;vertical-align:-2px;"></i>
+                    Employee Directory
+                </h1>
+                <p>Browse all employee profiles. Search runs across the entire database.</p>
+            </div>
+            <div class="header-actions">
+                <a href="/download/excel" class="btn-dl excel"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+                <a href="/download/pdf"   class="btn-dl pdf">  <i class="bi bi-file-earmark-pdf"></i>   PDF</a>
+                <a href="/download/word"  class="btn-dl word"> <i class="bi bi-file-earmark-word"></i>  Word</a>
+            </div>
+        </div>
+
+        <!--
+            ════════════════════════════════════════════════════════
+            SUMMARY STRIP
+            Uses model attributes set by addPageAttributes() in the
+            controller: totalItems, activeCount, inactiveCount.
+            These are now correctly populated because /employees now
+            calls addPageAttributes() instead of repo.findAll() directly.
+            ════════════════════════════════════════════════════════
+        -->
+        <div class="summary-strip">
+            <div class="summary-card">
+                <div class="sc-icon sc-blue"><i class="bi bi-people"></i></div>
+                <div>
+                    <div class="sc-label">Total Employees</div>
+                    <div class="sc-val" th:text="${totalItems}">0</div>
+                </div>
+            </div>
+            <div class="summary-card">
+                <div class="sc-icon sc-green"><i class="bi bi-person-check"></i></div>
+                <div>
+                    <div class="sc-label">Active</div>
+                    <div class="sc-val" th:text="${activeCount}">0</div>
+                </div>
+            </div>
+            <div class="summary-card">
+                <div class="sc-icon sc-red"><i class="bi bi-person-x"></i></div>
+                <div>
+                    <div class="sc-label">Inactive</div>
+                    <div class="sc-val" th:text="${inactiveCount}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FILTER / SORT BAR — client-side dept pills + sort -->
+        <div class="filter-bar" id="filterBar">
+            <button class="filter-btn active" data-dept="all" onclick="filterDept(this)">
+                All <span class="filter-count" id="fc-all">0</span>
+            </button>
+            <!-- department pills injected by JS from rendered rows -->
+            <div class="filter-sep"></div>
+            <select class="sort-select" id="sortSelect" onchange="sortTable(this.value)">
+                <option value="">Sort by…</option>
+                <option value="name-asc">Name A → Z</option>
+                <option value="name-desc">Name Z → A</option>
+                <option value="salary-desc">Salary ↓</option>
+                <option value="salary-asc">Salary ↑</option>
+                <option value="dept-asc">Department A → Z</option>
+            </select>
+        </div>
+
+        <!-- TABLE CARD -->
+        <div class="table-card">
+            <div class="table-card-header">
+                <i class="bi bi-table" style="color:#3b82f6;font-size:16px;"></i>
+                <span class="table-title">Employee Records</span>
+                <span class="record-pill" id="visibleCount">0 records</span>
+                <span th:if="${keyword != null and !#strings.isEmpty(keyword)}"
+                      style="font-size:12px;color:#3b82f6;background:#eff6ff;padding:2px 10px;border-radius:10px;border:1px solid #bfdbfe;">
+                    Searching: "<span th:text="${keyword}"></span>"
+                </span>
+            </div>
+
+            <div class="table-body-pad">
+                <div class="table-scroll-wrap">
+                    <table id="empTable">
+                        <thead>
+                            <tr>
+                                <th onclick="sortByCol('name')" class="col-name">
+                                    Employee <span class="sort-arrow">↕</span>
+                                </th>
+                                <th onclick="sortByCol('dept')" class="col-dept">
+                                    <i class="bi bi-building" style="margin-right:4px;"></i>Department
+                                    <span class="sort-arrow">↕</span>
+                                </th>
+                                <th class="col-desig">
+                                    <i class="bi bi-briefcase" style="margin-right:4px;"></i>Designation
+                                </th>
+                                <th class="col-email">
+                                    <i class="bi bi-envelope" style="margin-right:4px;"></i>Email
+                                </th>
+                                <th class="col-phone">
+                                    <i class="bi bi-telephone" style="margin-right:4px;"></i>Phone
+                                </th>
+                                <th onclick="sortByCol('salary')" class="col-salary">
+                                    <i class="bi bi-currency-rupee" style="margin-right:4px;"></i>Salary
+                                    <span class="sort-arrow">↕</span>
+                                </th>
+                                <th class="col-address">
+                                    <i class="bi bi-geo-alt" style="margin-right:4px;"></i>Location
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeeTableBody">
+                            <tr th:each="s : ${students}"
+                                th:id="'row-' + ${s.id}"
+                                th:data-name="${s.name}"
+                                th:data-dept="${s.department}"
+                                th:data-salary="${s.salary}"
+                                th:data-desig="${s.designation}">
+
+                                <!-- Employee name + avatar -->
+                                <td>
+                                    <div class="emp-cell">
+                                        <div class="emp-avatar"
+                                             th:classappend="${s.id % 6 == 0} ? 'av-0'
+                                                          : (${s.id % 6 == 1} ? 'av-1'
+                                                          : (${s.id % 6 == 2} ? 'av-2'
+                                                          : (${s.id % 6 == 3} ? 'av-3'
+                                                          : (${s.id % 6 == 4} ? 'av-4' : 'av-5'))))">
+                                            <span th:text="${#strings.toUpperCase(#strings.substring(s.name,0,1))}">A</span>
+                                        </div>
+                                        <span class="emp-name" th:text="${s.name}"></span>
+                                    </div>
+                                </td>
+
+                                <!-- Department -->
+                                <td>
+                                    <div class="plain-cell">
+                                        <i class="bi bi-building"></i>
+                                        <span th:text="${s.department}"></span>
+                                    </div>
+                                </td>
+
+                                <!-- Designation -->
+                                <td>
+                                    <div class="plain-cell">
+                                        <i class="bi bi-briefcase"></i>
+                                        <span th:text="${s.designation}"></span>
+                                    </div>
+                                </td>
+
+                                <!-- Email -->
+                                <td>
+                                    <a th:href="'mailto:' + ${s.email}"
+                                       class="email-link"
+                                       th:text="${s.email}"></a>
+                                </td>
+
+                                <!-- Phone -->
+                                <td>
+                                    <div class="plain-cell">
+                                        <i class="bi bi-telephone"></i>
+                                        <span th:text="${s.phone}"></span>
+                                    </div>
+                                </td>
+
+                                <!-- Salary -->
+                                <td>
+                                    <div class="plain-cell">
+                                        <i class="bi bi-currency-rupee"></i>
+                                        <span th:text="${#numbers.formatInteger(s.salary,1,'COMMA')}"></span>
+                                    </div>
+                                </td>
+
+                                <!-- Address -->
+                                <td>
+                                    <div class="plain-cell">
+                                        <i class="bi bi-geo-alt-fill pin-icon"></i>
+                                        <span th:text="${s.address}"></span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- EMPTY STATE -->
+                    <div class="empty-state" th:if="${#lists.isEmpty(students)}">
+                        <i class="bi bi-person-x"></i>
+                        <h6 th:if="${keyword != null and !#strings.isEmpty(keyword)}">
+                            No results for "<span th:text="${keyword}"></span>"
+                        </h6>
+                        <h6 th:unless="${keyword != null and !#strings.isEmpty(keyword)}">
+                            No employee records found
+                        </h6>
+                    </div>
+                </div>
+            </div>
+
+            <!--
+                ════════════════════════════════════════════════════
+                PAGINATION
+                keyword is carried in every page link so the search
+                state persists when moving between pages.
+                ════════════════════════════════════════════════════
+            -->
+            <div class="pagination-row" th:unless="${#lists.isEmpty(students)}">
+                <div class="page-info">
+                    Page <strong th:text="${currentPage + 1}">1</strong>
+                    of <strong th:text="${totalPages}">1</strong>
+                    &nbsp;·&nbsp;
+                    <strong th:text="${totalItems}">0</strong> record(s)
+                    <span th:if="${keyword != null and !#strings.isEmpty(keyword)}"
+                          style="color:#3b82f6;">
+                        matching "<span th:text="${keyword}"></span>"
+                    </span>
+                </div>
+                <ul class="pagination">
+                    <!-- PREV -->
+                    <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/employees(page=${currentPage - 1}, keyword=${keyword})}">
+                            <i class="bi bi-chevron-left" style="font-size:11px;"></i>
+                        </a>
+                    </li>
+                    <!-- NUMBERED PAGES -->
+                    <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                        <li class="page-item"
+                            th:classappend="${i == currentPage} ? 'active'"
+                            th:if="${totalPages <= 7
+                                     or i == 0
+                                     or i == totalPages - 1
+                                     or (i >= currentPage - 2 and i <= currentPage + 2)}">
+                            <a class="page-link"
+                               th:href="@{/employees(page=${i}, keyword=${keyword})}"
+                               th:text="${i + 1}">1</a>
+                        </li>
+                    </th:block>
+                    <!-- NEXT -->
+                    <li class="page-item" th:classappend="${currentPage + 1 == totalPages} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/employees(page=${currentPage + 1}, keyword=${keyword})}">
+                            <i class="bi bi-chevron-right" style="font-size:11px;"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+        </div><!-- /table-card -->
+
+    </div><!-- /content -->
+</div><!-- /main-wrapper -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+/* ════════════════════════════════════════════════════════════════
+   SEARCH
+   Server-side: every keystroke (debounced 450 ms) submits the
+   form to GET /employees?keyword=...&page=0 so Spring calls
+   searchEmployees() against the entire DB, not just this page.
+════════════════════════════════════════════════════════════════ */
+var _searchTimer;
+
+function onSearchType(input) {
+    document.getElementById('searchClearBtn').style.display = input.value ? 'block' : 'none';
+    clearTimeout(_searchTimer);
+    _searchTimer = setTimeout(function () {
+        document.getElementById('searchForm').submit();
+    }, 1050);
+}
+
+function clearSearch() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchClearBtn').style.display = 'none';
+    window.location.href = '/employees';
+}
+
+/* ════════════════════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', function () {
+    buildDeptFilters();
+    updateVisibleCount();
+    highlightSearch();
+
+    var si = document.getElementById('searchInput');
+    if (si && si.value.trim()) {
+        document.getElementById('searchClearBtn').style.display = 'block';
+    }
+});
+
+function allRows() {
+    return Array.from(document.querySelectorAll('#employeeTableBody tr[data-name]'));
+}
+
+/* ════════════════════════════════════════════════════════════════
+   DEPARTMENT FILTER PILLS  (client-side, current page only)
+════════════════════════════════════════════════════════════════ */
+function buildDeptFilters() {
+    var rows = allRows();
+    document.getElementById('fc-all').textContent = rows.length;
+
+    var deptMap = {};
+    rows.forEach(function (r) {
+        var d = (r.dataset.dept || '').trim() || 'Other';
+        deptMap[d] = (deptMap[d] || 0) + 1;
+    });
+
+    var bar = document.getElementById('filterBar');
+    var sep = bar.querySelector('.filter-sep');
+    Object.entries(deptMap)
+        .sort(function (a, b) { return b[1] - a[1]; })
+        .slice(0, 6)
+        .forEach(function (entry) {
+            var dept = entry[0], count = entry[1];
+            var btn = document.createElement('button');
+            btn.className = 'filter-btn';
+            btn.dataset.dept = dept;
+            btn.onclick = function () { filterDept(btn); };
+            btn.innerHTML = dept + ' <span class="filter-count">' + count + '</span>';
+            bar.insertBefore(btn, sep);
+        });
+}
+
+function filterDept(btn) {
+    document.querySelectorAll('.filter-btn').forEach(function (b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    var dept = btn.dataset.dept;
+    allRows().forEach(function (r) {
+        r.style.display = (dept === 'all' || (r.dataset.dept || '').trim() === dept) ? '' : 'none';
+    });
+    updateVisibleCount();
+}
+
+/* ════════════════════════════════════════════════════════════════
+   SORT
+════════════════════════════════════════════════════════════════ */
+var sortState = {};
+
+function sortByCol(col) {
+    sortState[col] = sortState[col] === 'asc' ? 'desc' : 'asc';
+    var dir = sortState[col];
+    var tbody = document.getElementById('employeeTableBody');
+    var rows = allRows();
+    rows.sort(function (a, b) {
+        var va = (a.dataset[col] || '').trim();
+        var vb = (b.dataset[col] || '').trim();
+        if (col === 'salary') {
+            return dir === 'asc'
+                ? (parseFloat(va) || 0) - (parseFloat(vb) || 0)
+                : (parseFloat(vb) || 0) - (parseFloat(va) || 0);
+        }
+        return dir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+    });
+    rows.forEach(function (r) { tbody.appendChild(r); });
+    document.querySelectorAll('thead th').forEach(function (th) { th.classList.remove('sorted'); });
+    document.querySelectorAll('thead th.col-' + col).forEach(function (th) {
+        th.classList.add('sorted');
+        var arrow = th.querySelector('.sort-arrow');
+        if (arrow) arrow.textContent = dir === 'asc' ? '↑' : '↓';
+    });
+}
+
+function sortTable(val) {
+    if (!val) return;
+    var parts = val.split('-');
+    sortState[parts[0]] = parts[1] === 'asc' ? 'desc' : 'asc';
+    sortByCol(parts[0]);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   HELPERS
+════════════════════════════════════════════════════════════════ */
+function updateVisibleCount() {
+    var n = allRows().filter(function (r) { return r.style.display !== 'none'; }).length;
+    document.getElementById('visibleCount').textContent = n + (n === 1 ? ' record' : ' records');
+}
+
+function highlightSearch() {
+    var kw = (document.getElementById('searchInput').value || '').trim();
+    if (kw.length < 1) return;
+    var re = new RegExp('(' + kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+    document.querySelectorAll('#employeeTableBody td span, #employeeTableBody td a.email-link').forEach(function (el) {
+        if (!el.children.length) {
+            el.innerHTML = el.textContent.replace(re, '<mark class="hl">$1</mark>');
+        }
+    });
+}
+
+/* ════════════════════════════════════════════════════════════════
+   MOBILE SIDEBAR
+════════════════════════════════════════════════════════════════ */
+document.addEventListener('click', function (e) {
+    var sidebar = document.getElementById('sidebar');
+    if (sidebar.classList.contains('open') &&
+        !sidebar.contains(e.target) &&
+        !e.target.closest('.sidebar-toggle')) {
+        sidebar.classList.remove('open');
+    }
+});
+</script>
+</body>
+</html>
